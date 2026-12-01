@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { cn } from "@/lib/cn";
+import { reveal } from "@/lib/reveal";
 
 type Tone = "white" | "tint" | "surface";
 
@@ -49,6 +50,7 @@ export function SectionHeading({
   const centered = align === "center";
   return (
     <div
+      {...reveal()}
       className={cn(
         "mb-10 flex flex-col gap-6 md:mb-12",
         !centered && action && "md:flex-row md:items-end md:justify-between",
@@ -63,7 +65,7 @@ export function SectionHeading({
               centered && "justify-center",
             )}
           >
-            <span aria-hidden className="h-px w-8 bg-gold-500" />
+            <span aria-hidden className="reveal-line h-px w-8 bg-gold-500" />
             {eyebrow}
           </p>
         ) : null}

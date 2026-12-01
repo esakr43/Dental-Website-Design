@@ -1,5 +1,6 @@
 import { BrandIcon } from "@/components/icons/brand-icon";
 import { ButtonLink } from "./button";
+import { reveal } from "@/lib/reveal";
 
 export function CtaBand({
   title,
@@ -19,7 +20,10 @@ export function CtaBand({
   return (
     <section className="pb-16 md:pb-24">
       <div className="container-page">
-        <div className="relative overflow-hidden rounded-[1.75rem] bg-brand-700 px-6 py-12 text-center text-white md:px-12 md:py-16">
+        <div
+          {...reveal(0, "zoom")}
+          className="relative overflow-hidden rounded-[1.75rem] bg-brand-700 px-6 py-12 text-center text-white md:px-12 md:py-16"
+        >
           <div aria-hidden className="absolute inset-0 bg-dots opacity-25 invert" />
           <div
             aria-hidden

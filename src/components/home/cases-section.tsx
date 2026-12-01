@@ -3,12 +3,13 @@ import type { CaseStudy, SectionHeading as Heading } from "@/lib/data/types";
 import { ArrowLink } from "@/components/ui/arrow-link";
 import { BeforeAfter } from "@/components/ui/before-after";
 import { Section, SectionHeading } from "@/components/ui/section";
+import { reveal } from "@/lib/reveal";
 
 export function CaseGrid({ cases, dict, dir }: { cases: CaseStudy[]; dict: Dictionary; dir: "rtl" | "ltr" }) {
   return (
     <ul className="grid gap-6 md:grid-cols-3">
-      {cases.map((item) => (
-        <li key={item.id}>
+      {cases.map((item, index) => (
+        <li key={item.id} {...reveal(index)}>
           <figure>
             <BeforeAfter
               before={item.before}

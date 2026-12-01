@@ -7,6 +7,7 @@ import { routes } from "@/lib/routes";
 import { CategoryIcon } from "@/components/icons/category-icon";
 import { ArrowLink } from "@/components/ui/arrow-link";
 import { Section, SectionHeading } from "@/components/ui/section";
+import { reveal } from "@/lib/reveal";
 
 export function ServicesSection({
   locale,
@@ -26,9 +27,10 @@ export function ServicesSection({
     <Section labelledBy="services-title">
       <SectionHeading id="services-title" eyebrow={content.eyebrow} title={content.title} subtitle={content.subtitle} />
       <ul className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-        {categories.map((category) => (
+        {categories.map((category, index) => (
           <li
             key={category.slug}
+            {...reveal(index)}
             className="relative flex flex-col rounded-[var(--radius-card)] border border-line bg-white p-6 transition-[box-shadow,border-color] duration-200 hover:border-brand-200 hover:shadow-[var(--shadow-soft)]"
           >
             <div className="flex items-center gap-4">
@@ -55,7 +57,7 @@ export function ServicesSection({
             </ArrowLink>
           </li>
         ))}
-        <li>
+        <li {...reveal(categories.length)}>
           <Link
             href={routes.services(locale)}
             className="group flex h-full min-h-48 flex-col justify-between rounded-[var(--radius-card)] bg-brand-700 p-6 text-white transition-colors hover:bg-brand-800"

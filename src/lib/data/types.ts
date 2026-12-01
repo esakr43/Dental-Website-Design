@@ -88,7 +88,19 @@ export type Testimonial = {
 export type SectionHeading = { eyebrow: string; title: string; subtitle?: string };
 
 export type HomeContent = {
-  hero: { eyebrow: string; title: string; subtitle: string; badge: string };
+  hero: {
+    eyebrow: string;
+    /** Full title for screen readers and metadata. */
+    title: string;
+    /** Visual title: titleStart + one rotating word, then titleEnd on the next line. */
+    titleStart: string;
+    rotatingWords: string[];
+    titleEnd: string;
+    subtitle: string;
+    badge: string;
+    /** Cross-fading hero photos; the first one is the initial frame. */
+    images: ImageAsset[];
+  };
   trust: { value: string; label: string }[];
   orthodontics: SectionHeading & { helperTitle: string; helperBody: string };
   services: SectionHeading;

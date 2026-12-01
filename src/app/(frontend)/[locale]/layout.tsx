@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import Script from "next/script";
 import { localeDirection, locales } from "@/i18n/config";
 import { getDictionary, getLocale } from "@/i18n/server";
 import { telHref, whatsappHref } from "@/lib/contact";
@@ -71,6 +72,7 @@ export default async function LocaleLayout({ children }: LayoutProps<"/[locale]"
           categories={categories}
           tagline={settings.doctorTitle}
         />
+        <Script src="/motion.js" strategy="afterInteractive" />
         <FloatingWhatsApp href={generalWhatsapp} label={dict.actions.chatOnWhatsapp} />
         <MobileActionBar
           callHref={telHref(settings.phones.primary)}

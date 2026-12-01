@@ -6,6 +6,7 @@ import { format } from "@/i18n/format";
 import { getDictionary, getLocale } from "@/i18n/server";
 import { whatsappHref } from "@/lib/contact";
 import { getClinicSettings, getHomeContent, getService, getServiceParams } from "@/lib/data";
+import { reveal } from "@/lib/reveal";
 import { routes } from "@/lib/routes";
 import { CaseGrid } from "@/components/home/cases-section";
 import { BrandIcon } from "@/components/icons/brand-icon";
@@ -102,7 +103,10 @@ export default async function ServicePage({ params }: PageProps<"/[locale]/servi
       {/* Quick facts */}
       {service.facts.length > 0 ? (
         <div className="relative z-10 container-page -mt-6">
-          <dl className="grid gap-px overflow-hidden rounded-2xl border border-line bg-line shadow-[var(--shadow-soft)] md:grid-cols-3">
+          <dl
+            {...reveal(0, "fade")}
+            className="grid gap-px overflow-hidden rounded-2xl border border-line bg-line shadow-[var(--shadow-soft)] md:grid-cols-3"
+          >
             {service.facts.map((fact, index) => {
               const Icon = factIcons[index % factIcons.length] ?? Clock;
               return (
@@ -123,7 +127,7 @@ export default async function ServicePage({ params }: PageProps<"/[locale]/servi
 
       {hasDetails ? (
         <Section labelledBy="intro-title">
-          <div className="grid gap-10 lg:grid-cols-[1.2fr_0.8fr] lg:gap-16">
+          <div {...reveal()} className="grid gap-10 lg:grid-cols-[1.2fr_0.8fr] lg:gap-16">
             <div>
               <h2 id="intro-title" className="text-3xl font-bold text-ink">
                 {format(dict.service.whatIs, { service: service.name })}
@@ -176,7 +180,7 @@ export default async function ServicePage({ params }: PageProps<"/[locale]/servi
       ) : null}
 
       <Section tone={service.cases.length > 0 ? "surface" : "white"} labelledBy="service-faq-title">
-        <div className="grid gap-10 lg:grid-cols-[1.2fr_0.8fr] lg:gap-16">
+        <div {...reveal()} className="grid gap-10 lg:grid-cols-[1.2fr_0.8fr] lg:gap-16">
           {service.faqs.length > 0 ? (
             <div>
               <h2 id="service-faq-title" className="mb-8 text-3xl font-bold text-ink">
@@ -208,9 +212,10 @@ export default async function ServicePage({ params }: PageProps<"/[locale]/servi
             {dict.service.related}
           </h2>
           <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {service.related.map((item) => (
+            {service.related.map((item, index) => (
               <li
                 key={item.slug}
+                {...reveal(index)}
                 className="relative flex flex-col rounded-[var(--radius-card)] border border-line p-6 transition-[box-shadow,border-color] hover:border-brand-200 hover:shadow-[var(--shadow-soft)]"
               >
                 <h3 className="text-lg font-bold text-ink">{item.name}</h3>

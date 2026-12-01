@@ -4,6 +4,7 @@ import type { Dictionary } from "@/i18n/dictionaries/ar";
 import type { ClinicSettings, HomeContent } from "@/lib/data/types";
 import { ButtonLink } from "@/components/ui/button";
 import { Section } from "@/components/ui/section";
+import { reveal } from "@/lib/reveal";
 
 export function AboutSection({
   content,
@@ -19,7 +20,7 @@ export function AboutSection({
   return (
     <Section tone="tint" labelledBy="about-title">
       <div className="grid items-center gap-12 lg:grid-cols-[0.85fr_1.15fr] lg:gap-16">
-        <div className="relative mx-auto w-full max-w-sm lg:max-w-none">
+        <div {...reveal(0, "zoom")} className="relative mx-auto w-full max-w-sm lg:max-w-none">
           <div
             aria-hidden
             className="absolute -inset-2 translate-x-2 translate-y-2 rounded-[2.25rem] bg-gold-200/50 sm:-inset-3 sm:translate-x-3 sm:translate-y-3 rtl:-translate-x-2 sm:rtl:-translate-x-3"
@@ -35,9 +36,9 @@ export function AboutSection({
           </div>
         </div>
 
-        <div>
+        <div {...reveal(1)}>
           <p className="mb-3 flex items-center gap-3 text-sm font-semibold tracking-wide text-brand-700">
-            <span aria-hidden className="h-px w-8 bg-gold-500" />
+            <span aria-hidden className="reveal-line h-px w-8 bg-gold-500" />
             {content.eyebrow}
           </p>
           <h2 id="about-title" className="text-3xl font-bold text-ink md:text-4xl">

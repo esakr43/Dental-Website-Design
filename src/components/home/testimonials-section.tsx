@@ -4,6 +4,7 @@ import type { ClinicSettings, SectionHeading as Heading, Testimonial } from "@/l
 import { cn } from "@/lib/cn";
 import { ButtonLink } from "@/components/ui/button";
 import { Section, SectionHeading } from "@/components/ui/section";
+import { reveal } from "@/lib/reveal";
 
 export function TestimonialsSection({
   content,
@@ -31,9 +32,10 @@ export function TestimonialsSection({
         }
       />
       <ul className="grid gap-5 md:grid-cols-3">
-        {testimonials.map((item) => (
+        {testimonials.map((item, index) => (
           <li
             key={item.id}
+            {...reveal(index)}
             className={cn(
               "flex flex-col rounded-[var(--radius-card)] p-7",
               item.isPlaceholder ? "border border-dashed border-brand-300 bg-brand-50/50" : "bg-white ring-1 ring-line",

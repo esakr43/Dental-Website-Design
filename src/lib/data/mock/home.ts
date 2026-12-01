@@ -1,5 +1,6 @@
 import type { Locale } from "@/i18n/config";
 import type { CaseStudy, Faq, HomeContent, Testimonial } from "../types";
+import { settings } from "./settings";
 
 // Draft copy for doctor review. Every claim maps to the clinic data or the approved plan.
 export const home: Record<Locale, HomeContent> = {
@@ -7,6 +8,11 @@ export const home: Record<Locale, HomeContent> = {
     hero: {
       eyebrow: "استشاري تقويم الأسنان · الشيخ زايد",
       title: "ابتسامة متناسقة تبدأ بخطة علاج دقيقة",
+      titleStart: "ابتسامة",
+      rotatingWords: ["متناسقة", "أكثر إشراقًا", "صحية", "واثقة"],
+      titleEnd: "تبدأ بخطة علاج دقيقة",
+      // More slides arrive with the clinic's Instagram photos.
+      images: [settings.ar.doctorPhoto],
       subtitle: "د. وائل إبراهيم، استشاري تقويم الأسنان وأخصائي الليزر، بخبرة 20 عامًا في علاج وتجميل الأسنان.",
       badge: "20 عامًا من الخبرة",
     },
@@ -94,6 +100,10 @@ export const home: Record<Locale, HomeContent> = {
     hero: {
       eyebrow: "Consultant Orthodontist · Sheikh Zayed",
       title: "A well-aligned smile starts with a precise plan",
+      titleStart: "A smile that's",
+      rotatingWords: ["aligned", "brighter", "healthier", "confident"],
+      titleEnd: "starts with a precise plan",
+      images: [settings.en.doctorPhoto],
       subtitle:
         "Dr. Wael Ibrahim, consultant orthodontist and laser specialist, with 20 years of experience in dental and aesthetic care.",
       badge: "20 years of experience",

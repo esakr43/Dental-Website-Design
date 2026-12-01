@@ -15,6 +15,8 @@ Links to pages planned for later phases (about, booking, gallery…) return the 
 - Tailwind CSS v4 with logical (RTL-safe) utilities
 - Built-in Next.js i18n: `/ar` and `/en` under the `[locale]` root segment, read via `next/root-params`
 - Self-hosted fonts: IBM Plex Sans Arabic + Inter (`src/fonts`, SIL OFL)
+- Motion: CSS keyframes in `globals.css` plus a tiny scroll-reveal/counter script (`public/motion.js`);
+  everything degrades to the final state with reduced motion or no JavaScript
 - Planned: Payload CMS 3, PostgreSQL (Neon), Cloudflare R2, Resend
 
 ## Getting started

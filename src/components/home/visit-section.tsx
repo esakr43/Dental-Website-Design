@@ -8,6 +8,7 @@ import { BrandIcon } from "@/components/icons/brand-icon";
 import { ButtonLink } from "@/components/ui/button";
 import { MediaPlaceholder } from "@/components/ui/media-placeholder";
 import { Section, SectionHeading } from "@/components/ui/section";
+import { reveal } from "@/lib/reveal";
 
 export function VisitSection({
   locale,
@@ -25,7 +26,7 @@ export function VisitSection({
     <Section id="visit" labelledBy="visit-title">
       <SectionHeading id="visit-title" eyebrow={content.eyebrow} title={content.title} subtitle={content.subtitle} />
       <div className="grid gap-6 lg:grid-cols-[1fr_1.15fr]">
-        <div className="flex flex-col gap-6 rounded-[var(--radius-card)] bg-white p-7 ring-1 ring-line">
+        <div {...reveal(0)} className="flex flex-col gap-6 rounded-[var(--radius-card)] bg-white p-7 ring-1 ring-line">
           <div className="flex gap-4">
             <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-600">
               <MapPin aria-hidden className="size-5" strokeWidth={1.75} />
@@ -96,7 +97,13 @@ export function VisitSection({
           </div>
         </div>
 
-        <a href={settings.mapUrl} target="_blank" rel="noopener noreferrer" className="block min-h-80">
+        <a
+          href={settings.mapUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="block min-h-80"
+          {...reveal(1, "zoom")}
+        >
           <MediaPlaceholder kind="map" label={dict.labels.mapSoon} className="size-full min-h-80" />
         </a>
       </div>

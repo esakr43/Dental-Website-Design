@@ -6,6 +6,7 @@ import { routes } from "@/lib/routes";
 import { ArrowLink } from "@/components/ui/arrow-link";
 import { ButtonLink } from "@/components/ui/button";
 import { Section, SectionHeading } from "@/components/ui/section";
+import { reveal } from "@/lib/reveal";
 
 export function OrthodonticsSection({
   locale,
@@ -31,6 +32,7 @@ export function OrthodonticsSection({
         {category.services.map((service, index) => (
           <li
             key={service.slug}
+            {...reveal(index)}
             className="group relative flex flex-col rounded-[var(--radius-card)] border border-line bg-white p-6 transition-[box-shadow,transform,border-color] duration-200 hover:-translate-y-1 hover:border-brand-200 hover:shadow-[var(--shadow-soft)]"
           >
             <span
@@ -50,7 +52,10 @@ export function OrthodonticsSection({
           </li>
         ))}
       </ol>
-      <div className="mt-8 flex flex-col gap-5 rounded-[var(--radius-card)] border border-s-4 border-line border-s-gold-500 bg-white p-6 md:flex-row md:items-center md:justify-between">
+      <div
+        {...reveal(1)}
+        className="mt-8 flex flex-col gap-5 rounded-[var(--radius-card)] border border-s-4 border-line border-s-gold-500 bg-white p-6 md:flex-row md:items-center md:justify-between"
+      >
         <div className="flex gap-4">
           <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-gold-200/60 text-gold-700">
             <Lightbulb aria-hidden className="size-5" strokeWidth={1.75} />

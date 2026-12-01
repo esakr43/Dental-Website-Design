@@ -6,6 +6,7 @@ import { ArrowLink } from "@/components/ui/arrow-link";
 import { ButtonLink } from "@/components/ui/button";
 import { FaqList } from "@/components/ui/faq-list";
 import { Section } from "@/components/ui/section";
+import { reveal } from "@/lib/reveal";
 
 export function FaqSection({
   content,
@@ -23,9 +24,9 @@ export function FaqSection({
   return (
     <Section tone="surface" labelledBy="faq-title">
       <div className="grid gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16">
-        <div>
+        <div {...reveal(0)}>
           <p className="mb-3 flex items-center gap-3 text-sm font-semibold tracking-wide text-brand-700">
-            <span aria-hidden className="h-px w-8 bg-gold-500" />
+            <span aria-hidden className="reveal-line h-px w-8 bg-gold-500" />
             {content.eyebrow}
           </p>
           <h2 id="faq-title" className="text-3xl font-bold text-ink md:text-4xl">
@@ -46,7 +47,9 @@ export function FaqSection({
             </ButtonLink>
           </div>
         </div>
-        <FaqList items={faqs} group="home-faq" />
+        <div {...reveal(1)}>
+          <FaqList items={faqs} group="home-faq" />
+        </div>
       </div>
     </Section>
   );

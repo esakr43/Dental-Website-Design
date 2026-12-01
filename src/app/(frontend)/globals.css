@@ -111,3 +111,248 @@
 :lang(ar) :is(h1, h2, h3) {
   line-height: 1.45;
 }
+
+/* ──────────────────────────────────────────────────────────────────────────
+ * Motion
+ * Everything below is decoration: with reduced motion, no JavaScript, or an
+ * older browser, the page shows its final state.
+ * ────────────────────────────────────────────────────────────────────────── */
+
+@keyframes reveal-up {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 32px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes reveal-zoom {
+  from {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes reveal-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes draw-line {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes word-cycle {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 0.4em, 0);
+    filter: blur(6px);
+  }
+  4%,
+  21% {
+    opacity: 1;
+    transform: none;
+    filter: blur(0);
+  }
+  25%,
+  100% {
+    opacity: 0;
+    transform: translate3d(0, -0.4em, 0);
+    filter: blur(6px);
+  }
+}
+
+@keyframes ken-burns {
+  from {
+    transform: scale(1.02);
+  }
+  to {
+    transform: scale(1.12) translate3d(-1.5%, -1%, 0);
+  }
+}
+
+/* Each slide fades in over 0.9s, holds, then fades out while the next one fades in. */
+@keyframes slide-2 {
+  0% {
+    opacity: 0;
+  }
+  7.5%,
+  50% {
+    opacity: 1;
+  }
+  57.5%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes slide-3 {
+  0% {
+    opacity: 0;
+  }
+  5%,
+  33.33% {
+    opacity: 1;
+  }
+  38.33%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes slide-4 {
+  0% {
+    opacity: 0;
+  }
+  3.75%,
+  25% {
+    opacity: 1;
+  }
+  28.75%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes float-soft {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -8px, 0);
+  }
+}
+
+@keyframes drift {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(40px, -30px, 0) scale(1.1);
+  }
+}
+
+/* Rotating word in the hero title. Four words, three seconds each. */
+.word-rotator {
+  display: inline-grid;
+  vertical-align: top;
+}
+.word-rotator > span {
+  grid-area: 1 / 1;
+  white-space: nowrap;
+}
+
+/* Hero photo slider: stacked slides that cross-fade, each with a slow zoom. */
+.hero-slide {
+  position: absolute;
+  inset: 0;
+}
+
+/* Animated counters: the number lives in CSS so React's markup never changes. */
+.count {
+  display: inline-block;
+  min-width: calc(var(--digits, 2) * 1ch);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+.count::after {
+  content: attr(data-final);
+}
+.count[data-current]::after {
+  content: attr(data-current);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .word-rotator > span:not(:first-child),
+  .hero-slide:not(:first-child) {
+    visibility: hidden;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Page-load entrance for the hero. */
+  .hero-in {
+    animation: reveal-up 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) var(--hero-delay, 0ms) backwards;
+  }
+
+  .word-rotator > span {
+    opacity: 0;
+    animation: word-cycle 12s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+    animation-delay: calc(var(--i) * 3s);
+  }
+
+  .hero-slide img {
+    animation: ken-burns 14s ease-in-out infinite alternate;
+  }
+  .hero-slides[data-count="2"] .hero-slide {
+    animation: slide-2 12s infinite;
+    animation-delay: calc(var(--i) * 6s - 0.9s);
+  }
+  .hero-slides[data-count="3"] .hero-slide {
+    animation: slide-3 18s infinite;
+    animation-delay: calc(var(--i) * 6s - 0.9s);
+  }
+  .hero-slides[data-count="4"] .hero-slide {
+    animation: slide-4 24s infinite;
+    animation-delay: calc(var(--i) * 6s - 0.9s);
+  }
+  .hero-slides:not([data-count="1"]) .hero-slide:not(:first-child) {
+    opacity: 0;
+  }
+
+  .float-soft {
+    animation: float-soft 6s ease-in-out infinite;
+  }
+  .drift {
+    animation: drift 18s ease-in-out infinite;
+  }
+  .drift-slow {
+    animation: drift 26s ease-in-out infinite reverse;
+  }
+
+  /* Scroll reveal, switched on by public/motion.js (html[data-motion="ready"]). */
+  html[data-motion="ready"] [data-reveal]:not([data-inview]) {
+    opacity: 0;
+  }
+  html[data-motion="ready"] [data-reveal][data-inview] {
+    animation: reveal-up 0.85s cubic-bezier(0.2, 0.7, 0.2, 1) var(--reveal-delay, 0ms) backwards;
+  }
+  html[data-motion="ready"] [data-reveal="zoom"][data-inview] {
+    animation-name: reveal-zoom;
+  }
+  html[data-motion="ready"] [data-reveal="fade"][data-inview] {
+    animation-name: reveal-fade;
+  }
+
+  /* Gold rule in section eyebrows draws itself after its heading appears. */
+  .reveal-line {
+    transform-origin: left center;
+  }
+  [dir="rtl"] .reveal-line {
+    transform-origin: right center;
+  }
+  html[data-motion="ready"] [data-reveal]:not([data-inview]) .reveal-line {
+    transform: scaleX(0);
+  }
+  html[data-motion="ready"] [data-reveal][data-inview] .reveal-line {
+    animation: draw-line 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) calc(var(--reveal-delay, 0ms) + 250ms) backwards;
+  }
+}
