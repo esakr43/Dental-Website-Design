@@ -1,5 +1,6 @@
 import { CheckCircle2, Clock, Repeat, Users, type LucideIcon } from "lucide-react";
 import type { Metadata } from "next";
+import Image from "next/image";
 import { notFound } from "next/navigation";
 import { localeDirection } from "@/i18n/config";
 import { format } from "@/i18n/format";
@@ -34,8 +35,8 @@ export async function generateMetadata({
   if (!service) return {};
   const path = (l: "ar" | "en") => routes.service(l, category, slug);
   return {
-    title: `${service.name} · ${settings.area}`,
-    description: service.summary,
+    title: service.seo.title || `${service.name} · ${settings.area}`,
+    description: service.seo.description || service.summary,
     alternates: { canonical: path(locale), languages: { ar: path("ar"), en: path("en"), "x-default": path("ar") } },
   };
 }
@@ -51,8 +52,11 @@ export default async function ServicePage({ params }: PageProps<"/[locale]/servi
   ]);
   if (!service) notFound();
 
-  const priceWhatsapp = whatsappHref(settings.whatsapp, format(dict.whatsappMessages.price, { service: service.name }));
-  const generalWhatsapp = whatsappHref(settings.whatsapp, dict.whatsappMessages.general);
+  const priceWhatsapp = whatsappHref(
+    settings.whatsapp,
+    format(settings.whatsappMessages.price, { service: service.name }),
+  );
+  const generalWhatsapp = whatsappHref(settings.whatsapp, settings.whatsappMessages.general);
   const hasDetails = service.intro.length > 0;
 
   return (
@@ -98,7 +102,19 @@ export default async function ServicePage({ params }: PageProps<"/[locale]/servi
               </ButtonLink>
             </div>
           </div>
-          <MediaPlaceholder label={dict.labels.realPhotoSoon} className="aspect-[4/3] w-full" />
+          {service.image ? (
+            <Image
+              src={service.image.src}
+              width={service.image.width}
+              height={service.image.height}
+              alt={service.image.alt}
+              priority
+              sizes="(min-width: 1024px) 40vw, 100vw"
+              className="aspect-[4/3] w-full rounded-[var(--radius-card)] object-cover shadow-[var(--shadow-soft)] ring-1 ring-line"
+            />
+          ) : (
+            <MediaPlaceholder label={dict.labels.realPhotoSoon} className="aspect-[4/3] w-full" />
+          )}
         </div>
       </section>
 

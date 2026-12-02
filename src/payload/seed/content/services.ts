@@ -1,5 +1,5 @@
 import type { Locale } from "@/i18n/config";
-import type { CategoryIcon } from "../types";
+import type { CategoryIcon } from "@/lib/data/types";
 
 type L = Record<Locale, string>;
 

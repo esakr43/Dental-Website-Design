@@ -1,5 +1,5 @@
 import type { Locale } from "@/i18n/config";
-import type { Faq } from "../types";
+import type { Faq } from "@/lib/data/types";
 
 export type ServiceDetailContent = {
   intro: string[];

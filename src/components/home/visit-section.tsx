@@ -88,7 +88,7 @@ export function VisitSection({
               {dict.actions.directions}
             </ButtonLink>
             <ButtonLink
-              href={whatsappHref(settings.whatsapp, dict.whatsappMessages.general)}
+              href={whatsappHref(settings.whatsapp, settings.whatsappMessages.general)}
               variant="whatsapp"
               icon={<BrandIcon kind="whatsapp" className="size-[18px]" />}
             >

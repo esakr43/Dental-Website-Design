@@ -36,7 +36,7 @@ export default async function HomePage() {
 
   const primary = categories.find((category) => category.isPrimary);
   const others = categories.filter((category) => !category.isPrimary);
-  const generalWhatsapp = whatsappHref(settings.whatsapp, dict.whatsappMessages.general);
+  const generalWhatsapp = whatsappHref(settings.whatsapp, settings.whatsappMessages.general);
 
   return (
     <>

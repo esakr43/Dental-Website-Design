@@ -12,6 +12,23 @@ concurrency:
 jobs:
   check:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: gemstones
+          POSTGRES_PASSWORD: gemstones
+          POSTGRES_DB: gemstones_ci
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U gemstones"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgres://gemstones:gemstones@127.0.0.1:5432/gemstones_ci
+      # Throwaway value for the CI database only; production uses its own secret.
+      PAYLOAD_SECRET: ci-only-not-a-real-secret
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -23,4 +40,5 @@ jobs:
       - run: pnpm lint
       - run: pnpm format:check
       - run: pnpm typecheck
-      - run: pnpm build
+      # Same path as a production deploy: migrations, starting content, then the build.
+      - run: pnpm ci:build

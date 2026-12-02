@@ -69,9 +69,5 @@ export const en: Dictionary = {
       "The cost depends on each case and its treatment plan. Message us on WhatsApp and we will reply with the details.",
     detailsSoon: "Full details for this service are coming soon. Book a visit or message us with any questions.",
   },
-  whatsappMessages: {
-    general: "Hello, I would like to book a visit at Gemstones Dentistry.",
-    price: "Hello, I would like to know the cost of {service}.",
-  },
   days: ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
 };

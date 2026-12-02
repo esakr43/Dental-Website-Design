@@ -28,7 +28,7 @@ export async function generateMetadata(): Promise<Metadata> {
       default: `${settings.clinicName} | ${settings.doctorName}`,
       template: `%s | ${settings.clinicName}`,
     },
-    description: dict.meta.siteDescription,
+    description: settings.siteDescription || dict.meta.siteDescription,
     icons: { icon: "/brand/logo-mark.png" },
     alternates: {
       canonical: `/${locale}`,
@@ -54,7 +54,7 @@ export default async function LocaleLayout({ children }: LayoutProps<"/[locale]"
     getClinicSettings(locale),
     getServiceCategories(locale),
   ]);
-  const generalWhatsapp = whatsappHref(settings.whatsapp, dict.whatsappMessages.general);
+  const generalWhatsapp = whatsappHref(settings.whatsapp, settings.whatsappMessages.general);
 
   return (
     <html

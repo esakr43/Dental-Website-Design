@@ -1,7 +1,6 @@
 /**
- * Content shapes used by the pages. They mirror the Payload collections and globals planned
- * for Phase 1, so swapping the mock source for Payload only touches src/lib/data/index.ts.
- * Every string here is already resolved for one locale.
+ * Content shapes used by the pages, resolved for one locale. src/lib/data/index.ts builds them
+ * from the Payload collections and globals the doctor edits in the dashboard.
  */
 
 export type ImageAsset = {
@@ -33,6 +32,10 @@ export type ClinicSettings = {
   /** Entered by the doctor in the dashboard; hidden while null. */
   googleReviews: { rating: number; count: number; url: string } | null;
   doctorPhoto: ImageAsset;
+  /** Prefilled WhatsApp texts; {service} is replaced with the service name. */
+  whatsappMessages: { general: string; price: string };
+  /** Default search description; the interface dictionary supplies one when empty. */
+  siteDescription?: string;
 };
 
 export type CategoryIcon = "orthodontics" | "cosmetic" | "general" | "implants" | "prosthetics" | "kids";
@@ -65,6 +68,7 @@ export type ServiceDetail = ServiceSummary & {
   related: ServiceSummary[];
   cases: CaseStudy[];
   image: ImageAsset | null;
+  seo: { title?: string; description?: string };
 };
 
 /** Before/after case. Images stay null until real photos (with patient consent) are uploaded. */

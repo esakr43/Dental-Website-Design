@@ -1,0 +1,228 @@
+// Gemstones Dentistry dashboard theme: the website's ivory, espresso and gold, with the same
+// self-hosted fonts (src/fonts, SIL OFL). Payload's own styles sit in @layer payload-default,
+// so these unlayered rules win without !important.
+
+@font-face {
+  font-family: "IBM Plex Sans Arabic";
+  font-weight: 400;
+  font-display: swap;
+  src: url("../../fonts/ibm-plex-sans-arabic-arabic-400-normal.woff2") format("woff2");
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-08FF, U+FB50-FDFF, U+FE70-FEFF;
+}
+@font-face {
+  font-family: "IBM Plex Sans Arabic";
+  font-weight: 500;
+  font-display: swap;
+  src: url("../../fonts/ibm-plex-sans-arabic-arabic-500-normal.woff2") format("woff2");
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-08FF, U+FB50-FDFF, U+FE70-FEFF;
+}
+@font-face {
+  font-family: "IBM Plex Sans Arabic";
+  font-weight: 600;
+  font-display: swap;
+  src: url("../../fonts/ibm-plex-sans-arabic-arabic-600-normal.woff2") format("woff2");
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-08FF, U+FB50-FDFF, U+FE70-FEFF;
+}
+@font-face {
+  font-family: "Inter";
+  font-weight: 400;
+  font-display: swap;
+  src: url("../../fonts/inter-latin-400-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Inter";
+  font-weight: 500;
+  font-display: swap;
+  src: url("../../fonts/inter-latin-500-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Inter";
+  font-weight: 600;
+  font-display: swap;
+  src: url("../../fonts/inter-latin-600-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Cormorant Garamond";
+  font-weight: 600;
+  font-display: swap;
+  src: url("../../fonts/cormorant-garamond-latin-600-normal.woff2") format("woff2");
+}
+
+:root {
+  --font-body: "Inter", "IBM Plex Sans Arabic", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --gd-gold: #b8935a;
+  --gd-gold-deep: #7e5e2c;
+
+  // Warm neutral scale: white → ivory → espresso (same family as the website tokens).
+  --color-base-0: rgb(255, 255, 255);
+  --color-base-50: rgb(251, 248, 243);
+  --color-base-100: rgb(245, 239, 230);
+  --color-base-150: rgb(237, 229, 216);
+  --color-base-200: rgb(227, 216, 198);
+  --color-base-250: rgb(215, 202, 181);
+  --color-base-300: rgb(203, 188, 164);
+  --color-base-350: rgb(186, 170, 146);
+  --color-base-400: rgb(169, 152, 128);
+  --color-base-450: rgb(152, 136, 113);
+  --color-base-500: rgb(136, 120, 98);
+  --color-base-550: rgb(120, 106, 86);
+  --color-base-600: rgb(104, 91, 75);
+  --color-base-650: rgb(89, 78, 64);
+  --color-base-700: rgb(74, 64, 54);
+  --color-base-750: rgb(58, 50, 43);
+  --color-base-800: rgb(43, 37, 32);
+  --color-base-850: rgb(35, 30, 26);
+  --color-base-900: rgb(23, 19, 15);
+  --color-base-950: rgb(13, 11, 9);
+  --color-base-1000: rgb(0, 0, 0);
+}
+
+html[data-theme="light"] {
+  --theme-bg: var(--color-base-50);
+}
+
+// Arabic reads better a touch larger and with more line height.
+html[lang="ar"] {
+  --font-body: "IBM Plex Sans Arabic", "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  body {
+    font-size: 14px;
+  }
+}
+
+// Login lockup
+.gd-admin-logo {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+
+  img {
+    width: auto;
+    height: 64px;
+  }
+}
+
+.gd-admin-logo__words {
+  display: flex;
+  flex-direction: column;
+  line-height: 1;
+}
+
+.gd-admin-logo__name {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 34px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-base-800);
+}
+
+.gd-admin-logo__sub {
+  margin-top: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.42em;
+  text-transform: uppercase;
+  color: var(--gd-gold-deep);
+}
+
+.gd-admin-icon {
+  width: auto;
+  height: 28px;
+}
+
+// Login screen: ivory with a soft gold glow.
+.template-minimal {
+  background: radial-gradient(60rem 30rem at 50% -10%, rgb(239 227 203 / 0.7), transparent 70%), var(--color-base-50);
+}
+
+// Gold accent on the primary actions (Save, Publish, Create).
+.btn--style-primary {
+  box-shadow: 0 0 0 1px rgb(184 147 90 / 0.35);
+
+  &:hover,
+  &:focus-visible {
+    box-shadow: 0 0 0 1px rgb(184 147 90 / 0.8);
+  }
+}
+
+// Active item in the side navigation.
+.nav__link.active,
+.nav__link--active {
+  box-shadow: inset 3px 0 0 var(--gd-gold);
+}
+
+html[dir="rtl"] .nav__link.active,
+html[dir="rtl"] .nav__link--active {
+  box-shadow: inset -3px 0 0 var(--gd-gold);
+}
+
+// Dashboard welcome panel (src/payload/components/dashboard-welcome.tsx)
+.gd-welcome {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  margin-bottom: 40px;
+  padding: 28px;
+  border: 1px solid var(--theme-elevation-150);
+  border-radius: 16px;
+  background:
+    radial-gradient(40rem 14rem at 100% 0%, rgb(239 227 203 / 0.55), transparent 70%), var(--theme-elevation-0);
+
+  h2 {
+    margin: 0 0 6px;
+    font-size: 26px;
+  }
+
+  p {
+    margin: 0;
+    color: var(--theme-elevation-600);
+  }
+
+  @media (max-width: 900px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.gd-welcome__bookings {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px 18px;
+  border-radius: 12px;
+  border: 1px solid var(--theme-elevation-150);
+  color: var(--theme-elevation-800);
+  text-decoration: none;
+
+  span {
+    font-size: 13px;
+    color: var(--theme-elevation-500);
+  }
+
+  &.is-new {
+    border-color: var(--gd-gold);
+    background: rgb(239 227 203 / 0.5);
+  }
+}
+
+.gd-welcome__actions {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+
+  a {
+    padding: 9px 16px;
+    border-radius: 999px;
+    border: 1px solid var(--theme-elevation-200);
+    background: var(--theme-elevation-0);
+    color: var(--theme-elevation-800);
+    font-weight: 500;
+    text-decoration: none;
+
+    &:hover {
+      border-color: var(--gd-gold);
+    }
+  }
+}

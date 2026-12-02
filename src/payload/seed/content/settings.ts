@@ -1,7 +1,8 @@
 import type { Locale } from "@/i18n/config";
-import type { ClinicSettings, OpeningHours } from "../types";
+import type { ClinicSettings, OpeningHours } from "@/lib/data/types";
 
-// Source: the doctor's Blue Tags page, confirmed with the clinic in the planning discussion.
+// Starting content for the dashboard (seeded once). Source: the doctor's Blue Tags page,
+// confirmed with the clinic in the planning discussion.
 const hours: OpeningHours[] = [
   { day: 0, closed: false, opens: "11:00", closes: "23:30" },
   { day: 1, closed: false, opens: "11:00", closes: "23:30" },
@@ -28,7 +29,22 @@ const shared = {
   ],
   // Unknown until the doctor enters it; the UI hides rating badges while this is null.
   googleReviews: null,
-} satisfies Omit<ClinicSettings, "doctorName" | "doctorTitle" | "address" | "area" | "doctorPhoto">;
+} satisfies Omit<
+  ClinicSettings,
+  "doctorName" | "doctorTitle" | "address" | "area" | "doctorPhoto" | "whatsappMessages"
+>;
+
+/** Patient-facing messages sent from the dashboard (Phase 3 buttons); editable in Settings. */
+export const doctorMessages: Record<Locale, { confirmation: string; reminder: string }> = {
+  ar: {
+    confirmation: "أهلًا {name}، تم تأكيد موعدك في Gemstones Dentistry يوم {day} الساعة {time}. العنوان: {map}",
+    reminder: "أهلًا {name}، نذكّرك بموعدك في Gemstones Dentistry يوم {day} الساعة {time}. العنوان: {map}",
+  },
+  en: {
+    confirmation: "Hello {name}, your visit at Gemstones Dentistry is confirmed for {day} at {time}. Location: {map}",
+    reminder: "Hello {name}, a reminder of your visit at Gemstones Dentistry on {day} at {time}. Location: {map}",
+  },
+};
 
 export const settings: Record<Locale, ClinicSettings> = {
   ar: {
@@ -37,6 +53,10 @@ export const settings: Record<Locale, ClinicSettings> = {
     doctorTitle: "استشاري تقويم الأسنان وأخصائي الليزر",
     address: "عيادة 105، مجمع الندى الطبي، Westown، سوديك ويست، بيفرلي هيلز، الشيخ زايد، الجيزة",
     area: "الشيخ زايد",
+    whatsappMessages: {
+      general: "مرحبًا، أريد حجز موعد في Gemstones Dentistry.",
+      price: "مرحبًا، أريد معرفة تكلفة {service}.",
+    },
     doctorPhoto: {
       src: "/images/dr-wael-ibrahim.jpg",
       width: 1000,
@@ -50,6 +70,10 @@ export const settings: Record<Locale, ClinicSettings> = {
     doctorTitle: "Consultant Orthodontist & Laser Specialist",
     address: "Clinic 105, El Nada Clinic Complex, Westown, Sodic West, Beverly Hills, Sheikh Zayed, Giza",
     area: "Sheikh Zayed",
+    whatsappMessages: {
+      general: "Hello, I would like to book a visit at Gemstones Dentistry.",
+      price: "Hello, I would like to know the cost of {service}.",
+    },
     doctorPhoto: {
       src: "/images/dr-wael-ibrahim.jpg",
       width: 1000,
