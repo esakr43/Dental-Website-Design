@@ -44,3 +44,6 @@ next-env.d.ts
 
 # Payload: uploads stored on disk in local development
 /media
+
+# Self-hosting: local backups (docker/backup.sh)
+/backups

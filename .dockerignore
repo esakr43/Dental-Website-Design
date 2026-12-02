@@ -1,0 +1,14 @@
+.git
+.github
+.next
+node_modules
+media
+backups
+.env
+.env.*
+!.env.example
+.parallax
+.claude
+*.tsbuildinfo
+npm-debug.log*
+.DS_Store

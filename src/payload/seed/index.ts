@@ -1,5 +1,5 @@
 import path from "node:path";
-import type { Payload } from "payload";
+import { commitTransaction, createLocalReq, initTransaction, killTransaction, type Payload } from "payload";
 import type { Setting } from "@/payload-types";
 import { locales, type Locale } from "@/i18n/config";
 import { ar as arDict } from "@/i18n/dictionaries/ar";
@@ -35,208 +35,229 @@ export async function seed(payload: Payload): Promise<boolean> {
   }
   payload.logger.info("Seed: loading starting content…");
 
-  // Doctor photo into the media library (local disk or R2, depending on the environment).
-  const photo = await payload.create({
-    collection: "media",
-    locale: "ar",
-    context,
-    data: { alt: settings.ar.doctorPhoto.alt },
-    filePath: path.resolve(process.cwd(), "public/images/dr-wael-ibrahim.jpg"),
-  });
-  await payload.update({
-    collection: "media",
-    id: photo.id,
-    locale: "en",
-    context,
-    data: { alt: settings.en.doctorPhoto.alt },
-  });
-
-  for (const locale of locales) {
-    const s = settings[locale];
-    await payload.updateGlobal({
-      slug: "settings",
-      locale,
-      context,
-      data: {
-        clinicName: s.clinicName,
-        phonePrimary: s.phones.primary,
-        phoneSecondary: s.phones.secondary,
-        whatsapp: s.whatsapp,
-        emails: s.emails.map((email) => ({ email })),
-        socials: s.socials.map(({ kind, url }) => ({ kind, url })),
-        address: s.address,
-        area: s.area,
-        mapUrl: s.mapUrl,
-        mapLocation: "3W8M+QC2",
-        hours: s.hours.map((h) =>
-          h.closed
-            ? { day: String(h.day) as Day, closed: true }
-            : { day: String(h.day) as Day, closed: false, opens: h.opens as Slot, closes: h.closes as Slot },
-        ),
-        whatsappMessages: { ...s.whatsappMessages, ...doctorMessages[locale] },
-        seo: { description: siteDescription[locale] },
-      },
-    });
-
-    const h = home[locale];
-    await payload.updateGlobal({
-      slug: "doctor",
-      locale,
-      context,
-      data: {
-        name: s.doctorName,
-        title: s.doctorTitle,
-        photo: photo.id,
-        bio: paragraphs(h.about.body),
-        credentials: h.about.credentials.map((text) => ({ text })),
-        _status: "published",
-      },
-    });
-
-    await payload.updateGlobal({
-      slug: "home",
-      locale,
-      context,
-      data: {
-        hero: {
-          eyebrow: h.hero.eyebrow,
-          titleLine1: h.hero.title[0],
-          titleLine2: h.hero.title[1],
-          subtitle: h.hero.subtitle,
-          badge: h.hero.badge,
-          scrollHint: h.hero.scrollHint,
-          story: h.hero.story,
-          chips: h.hero.chips.map((text) => ({ text })),
-        },
-        trust: h.trust,
-        orthodontics: h.orthodontics,
-        services: h.services,
-        why: h.why,
-        cases: h.cases,
-        about: { eyebrow: h.about.eyebrow },
-        testimonials: h.testimonials,
-        faq: h.faq,
-        visit: h.visit,
-        cta: h.cta,
-        _status: "published",
-      },
-    });
-
-    await payload.updateGlobal({
-      slug: "privacy",
-      locale,
-      context,
-      data: { title: locale === "ar" ? "سياسة الخصوصية" : "Privacy policy", _status: "published" },
-    });
-  }
-
-  // Categories, then services in display order (the order they are created in).
-  const categoryIds = new Map<string, number>();
-  for (const category of categories) {
-    const created = await payload.create({
-      collection: "categories",
+  // One database transaction: if anything fails, nothing is kept and the next start retries.
+  const req = await createLocalReq({ context }, payload);
+  const ownsTransaction = await initTransaction(req);
+  try {
+    // Doctor photo into the media library (local disk or R2, depending on the environment).
+    const photo = await payload.create({
+      collection: "media",
       locale: "ar",
       context,
-      data: {
-        slug: category.slug,
-        icon: category.icon,
-        isPrimary: category.isPrimary,
-        name: category.name.ar,
-        description: category.description.ar,
-      },
+      req,
+      data: { alt: settings.ar.doctorPhoto.alt },
+      filePath: path.resolve(process.cwd(), "public/images/dr-wael-ibrahim.jpg"),
     });
     await payload.update({
-      collection: "categories",
-      id: created.id,
+      collection: "media",
+      id: photo.id,
       locale: "en",
       context,
-      data: { name: category.name.en, description: category.description.en },
+      req,
+      data: { alt: settings.en.doctorPhoto.alt },
     });
-    categoryIds.set(category.slug, created.id);
-  }
 
-  const serviceIds = new Map<string, number>();
-  for (const service of services) {
-    const detail = serviceDetails[service.slug];
-    const localized = (locale: Locale) => {
-      const d = detail?.[locale];
-      return {
-        name: service.name[locale],
-        summary: service.summary[locale],
-        ...(d
-          ? {
-              intro: paragraphs(d.intro),
-              suitableFor: d.suitableFor.map((text) => ({ text })),
-              facts: d.facts,
-              steps: d.steps,
-            }
-          : {}),
-      };
-    };
-    const created = await payload.create({
-      collection: "services",
-      locale: "ar",
-      context,
-      data: {
-        slug: service.slug,
-        category: categoryIds.get(service.categorySlug)!,
-        hidden: false,
-        _status: "published",
-        ...localized("ar"),
-      },
-    });
-    await payload.update({
-      collection: "services",
-      id: created.id,
-      locale: "en",
-      context,
-      data: { ...localized("en"), _status: "published" },
-    });
-    serviceIds.set(service.slug, created.id);
-  }
-
-  // FAQs: the service's own questions, then the homepage ones. Arabic and English lists match.
-  const faqGroups: {
-    service?: string;
-    showOnHome: boolean;
-    items: Record<Locale, { question: string; answer: string }[]>;
-  }[] = [
-    ...Object.entries(serviceDetails).map(([slug, detail]) => ({
-      service: slug,
-      showOnHome: false,
-      items: { ar: detail.ar.faqs, en: detail.en.faqs },
-    })),
-    { showOnHome: true, items: homeFaqs },
-  ];
-  for (const group of faqGroups) {
-    for (const [index, faq] of group.items.ar.entries()) {
-      const created = await payload.create({
-        collection: "faqs",
-        locale: "ar",
+    for (const locale of locales) {
+      const s = settings[locale];
+      await payload.updateGlobal({
+        slug: "settings",
+        locale,
         context,
+        req,
         data: {
-          ...faq,
-          service: group.service ? serviceIds.get(group.service) : undefined,
-          showOnHome: group.showOnHome,
-          hidden: false,
+          clinicName: s.clinicName,
+          phonePrimary: s.phones.primary,
+          phoneSecondary: s.phones.secondary,
+          whatsapp: s.whatsapp,
+          emails: s.emails.map((email) => ({ email })),
+          socials: s.socials.map(({ kind, url }) => ({ kind, url })),
+          address: s.address,
+          area: s.area,
+          mapUrl: s.mapUrl,
+          mapLocation: "3W8M+QC2",
+          hours: s.hours.map((h) =>
+            h.closed
+              ? { day: String(h.day) as Day, closed: true }
+              : { day: String(h.day) as Day, closed: false, opens: h.opens as Slot, closes: h.closes as Slot },
+          ),
+          whatsappMessages: { ...s.whatsappMessages, ...doctorMessages[locale] },
+          seo: { description: siteDescription[locale] },
+        },
+      });
+
+      const h = home[locale];
+      await payload.updateGlobal({
+        slug: "doctor",
+        locale,
+        context,
+        req,
+        data: {
+          name: s.doctorName,
+          title: s.doctorTitle,
+          photo: photo.id,
+          bio: paragraphs(h.about.body),
+          credentials: h.about.credentials.map((text) => ({ text })),
           _status: "published",
         },
       });
-      const english = group.items.en[index];
-      if (english) {
-        await payload.update({
+
+      await payload.updateGlobal({
+        slug: "home",
+        locale,
+        context,
+        req,
+        data: {
+          hero: {
+            eyebrow: h.hero.eyebrow,
+            titleLine1: h.hero.title[0],
+            titleLine2: h.hero.title[1],
+            subtitle: h.hero.subtitle,
+            badge: h.hero.badge,
+            scrollHint: h.hero.scrollHint,
+            story: h.hero.story,
+            chips: h.hero.chips.map((text) => ({ text })),
+          },
+          trust: h.trust,
+          orthodontics: h.orthodontics,
+          services: h.services,
+          why: h.why,
+          cases: h.cases,
+          about: { eyebrow: h.about.eyebrow },
+          testimonials: h.testimonials,
+          faq: h.faq,
+          visit: h.visit,
+          cta: h.cta,
+          _status: "published",
+        },
+      });
+
+      await payload.updateGlobal({
+        slug: "privacy",
+        locale,
+        context,
+        req,
+        data: { title: locale === "ar" ? "سياسة الخصوصية" : "Privacy policy", _status: "published" },
+      });
+    }
+
+    // Categories, then services in display order (the order they are created in).
+    const categoryIds = new Map<string, number>();
+    for (const category of categories) {
+      const created = await payload.create({
+        collection: "categories",
+        locale: "ar",
+        context,
+        req,
+        data: {
+          slug: category.slug,
+          icon: category.icon,
+          isPrimary: category.isPrimary,
+          name: category.name.ar,
+          description: category.description.ar,
+        },
+      });
+      await payload.update({
+        collection: "categories",
+        id: created.id,
+        locale: "en",
+        context,
+        req,
+        data: { name: category.name.en, description: category.description.en },
+      });
+      categoryIds.set(category.slug, created.id);
+    }
+
+    const serviceIds = new Map<string, number>();
+    for (const service of services) {
+      const detail = serviceDetails[service.slug];
+      const localized = (locale: Locale) => {
+        const d = detail?.[locale];
+        return {
+          name: service.name[locale],
+          summary: service.summary[locale],
+          ...(d
+            ? {
+                intro: paragraphs(d.intro),
+                suitableFor: d.suitableFor.map((text) => ({ text })),
+                facts: d.facts,
+                steps: d.steps,
+              }
+            : {}),
+        };
+      };
+      const created = await payload.create({
+        collection: "services",
+        locale: "ar",
+        context,
+        req,
+        data: {
+          slug: service.slug,
+          category: categoryIds.get(service.categorySlug)!,
+          hidden: false,
+          _status: "published",
+          ...localized("ar"),
+        },
+      });
+      await payload.update({
+        collection: "services",
+        id: created.id,
+        locale: "en",
+        context,
+        req,
+        data: { ...localized("en"), _status: "published" },
+      });
+      serviceIds.set(service.slug, created.id);
+    }
+
+    // FAQs: the service's own questions, then the homepage ones. Arabic and English lists match.
+    const faqGroups: {
+      service?: string;
+      showOnHome: boolean;
+      items: Record<Locale, { question: string; answer: string }[]>;
+    }[] = [
+      ...Object.entries(serviceDetails).map(([slug, detail]) => ({
+        service: slug,
+        showOnHome: false,
+        items: { ar: detail.ar.faqs, en: detail.en.faqs },
+      })),
+      { showOnHome: true, items: homeFaqs },
+    ];
+    for (const group of faqGroups) {
+      for (const [index, faq] of group.items.ar.entries()) {
+        const created = await payload.create({
           collection: "faqs",
-          id: created.id,
-          locale: "en",
+          locale: "ar",
           context,
-          data: { ...english, _status: "published" },
+          req,
+          data: {
+            ...faq,
+            service: group.service ? serviceIds.get(group.service) : undefined,
+            showOnHome: group.showOnHome,
+            hidden: false,
+            _status: "published",
+          },
         });
+        const english = group.items.en[index];
+        if (english) {
+          await payload.update({
+            collection: "faqs",
+            id: created.id,
+            locale: "en",
+            context,
+            req,
+            data: { ...english, _status: "published" },
+          });
+        }
       }
     }
-  }
 
-  payload.logger.info(
-    `Seed: done (${categories.length} categories, ${services.length} services, settings, doctor, homepage).`,
-  );
+    payload.logger.info(
+      `Seed: done (${categories.length} categories, ${services.length} services, settings, doctor, homepage).`,
+    );
+    if (ownsTransaction) await commitTransaction(req);
+  } catch (error) {
+    if (ownsTransaction) await killTransaction(req);
+    throw error;
+  }
   return true;
 }

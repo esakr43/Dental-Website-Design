@@ -40,5 +40,18 @@ jobs:
       - run: pnpm lint
       - run: pnpm format:check
       - run: pnpm typecheck
-      # Same path as a production deploy: migrations, starting content, then the build.
+      # Same steps the clinic machine runs on start: migrations, starting content, then the build.
       - run: pnpm ci:build
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate compose.yaml
+        run: docker compose config --quiet
+        env:
+          SITE_DOMAIN: example.com
+          POSTGRES_PASSWORD: ci-only
+          PAYLOAD_SECRET: ci-only
+      - name: Build the app image
+        run: docker build -t gemstones-app:ci .

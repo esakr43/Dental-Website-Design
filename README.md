@@ -15,7 +15,8 @@ visit. Pages planned for later phases (about, booking, gallery…) still return 
 - Next.js 16 (App Router, Cache Components) + TypeScript
 - Payload CMS 3 inside the same app: dashboard at `/admin`, Arabic interface (English available), all
   content in both languages, drafts and version history
-- PostgreSQL (Neon in production), media on Cloudflare R2 in production and on local disk in development
+- PostgreSQL; photos and videos on the machine's disk (S3-compatible storage optional)
+- Self-hosted with Docker Compose: Caddy for automatic HTTPS, daily backups (`compose.yaml`)
 - Tailwind CSS v4 with logical (RTL-safe) utilities
 - Built-in Next.js i18n: `/ar` and `/en` under the `[locale]` root segment, read via `next/root-params`
 - Self-hosted fonts: IBM Plex Sans Arabic + Inter (`src/fonts`, SIL OFL), also used by the dashboard
@@ -82,16 +83,29 @@ reviews are published, the homepage shows clearly marked placeholders. The accou
 minutes after 5 failed sign-ins, passwords need at least 10 characters, and the REST API exposes only
 published content to visitors (GraphQL is off).
 
-## Deploying
+## Self-hosting
 
-Production follows the plan: Vercel for the app, Neon for PostgreSQL, Cloudflare R2 for media, all
-accounts in the clinic's name.
+The site runs on the clinic's own machine with Docker, at no running cost; only the domain is paid.
+`compose.yaml` starts four containers:
 
-- Build command: `pnpm ci:build` (runs migrations and the one-time seed before `next build`).
-- Environment variables: see `.env.example`. `DATABASE_URL` is Neon's pooled connection string;
-  `PAYLOAD_SECRET` is a long random value; the `R2_*` values switch media storage to R2.
-- R2: create a bucket with a public URL (`R2_PUBLIC_URL`) and allow `PUT` from the site's domain in
-  its CORS rules, because the dashboard uploads files straight from the browser to R2.
+| Container | Role                                                                                                                |
+| --------- | ------------------------------------------------------------------------------------------------------------------- |
+| `db`      | PostgreSQL; data in the `db-data` volume                                                                            |
+| `app`     | The site and dashboard; on start it migrates, loads the starting content, builds when the code changed, then serves |
+| `web`     | Caddy on ports 80/443 with automatic Let's Encrypt HTTPS for `SITE_DOMAIN`, `www` redirect, security headers        |
+| `backup`  | Hourly check; when the newest copy is over a day old, dumps the database and copies new uploads into `./backups`    |
+
+```bash
+cp .env.example .env    # set SITE_DOMAIN, POSTGRES_PASSWORD, PAYLOAD_SECRET
+docker compose up -d --build
+```
+
+Every container restarts on its own after a reboot or power cut. To update: `git pull`, then
+`docker compose up -d --build`. The step-by-step guide in Arabic, including the router, the domain and
+restoring a backup, is in `docs/self-hosting.ar.md`.
+
+Photos and videos are stored on the machine (`media` volume). S3-compatible storage stays
+available through the optional `R2_*` variables.
 
 ## Project layout
 
@@ -107,6 +121,9 @@ src/
   lib/data/                  Reads published content from Payload, cached per tag
   lib/                       Contact links, opening-hours formatting, routes, motion
   proxy.ts                   Redirects locale-less URLs to /ar or /en
+docker/                      Container start script, Caddy (HTTPS) config, backup script
+docs/                        Self-hosting guide (Arabic)
+compose.yaml, Dockerfile     The self-hosted stack
 ```
 
 ## Content rules
