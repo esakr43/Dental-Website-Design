@@ -125,7 +125,7 @@ export function SiteHeader({
               ariaLabel={dict.actions.switchLanguageLabel}
               className="hidden sm:inline-flex"
             />
-            <ButtonLink href={routes.book(locale)} size="md" className="hidden sm:inline-flex">
+            <ButtonLink href={routes.book(locale)} size="md" magnetic className="hidden sm:inline-flex">
               {dict.actions.book}
             </ButtonLink>
             <MobileNav

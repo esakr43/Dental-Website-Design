@@ -90,11 +90,12 @@ export function Hero({
             </div>
 
             <div className="hero-in mt-7 hidden flex-wrap gap-3 sm:flex" style={delay(360)}>
-              <ButtonLink href={bookHref} size="lg">
+              <ButtonLink href={bookHref} size="lg" magnetic>
                 {dict.actions.bookVisit}
               </ButtonLink>
               <ButtonLink
                 href={whatsappHref}
+                magnetic
                 variant="whatsapp"
                 size="lg"
                 icon={<BrandIcon kind="whatsapp" className="size-5" />}

@@ -33,16 +33,19 @@ type ButtonLinkProps = Omit<ComponentProps<"a">, "href"> & {
   variant?: Variant;
   size?: Size;
   icon?: ReactNode;
+  /** Leans towards the gold cursor on desktop (see lib/motion/cursor.ts). */
+  magnetic?: boolean;
 };
 
 /** Internal paths use next/link; tel:, mailto: and external URLs use a plain anchor. */
-export function ButtonLink({ href, variant, size, icon, className, children, ...rest }: ButtonLinkProps) {
+export function ButtonLink({ href, variant, size, icon, magnetic, className, children, ...rest }: ButtonLinkProps) {
   const classes = buttonClasses(variant, size, className);
+  const magnetProps = magnetic ? { "data-magnetic": "" } : {};
   const isInternal = href.startsWith("/");
 
   if (isInternal) {
     return (
-      <Link href={href} className={classes} {...rest}>
+      <Link href={href} className={classes} {...magnetProps} {...rest}>
         {icon}
         {children}
       </Link>
@@ -51,7 +54,13 @@ export function ButtonLink({ href, variant, size, icon, className, children, ...
 
   const isWeb = href.startsWith("http");
   return (
-    <a href={href} className={classes} {...(isWeb ? { target: "_blank", rel: "noopener noreferrer" } : {})} {...rest}>
+    <a
+      href={href}
+      className={classes}
+      {...(isWeb ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+      {...magnetProps}
+      {...rest}
+    >
       {icon}
       {children}
     </a>

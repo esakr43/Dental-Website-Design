@@ -1,11 +1,12 @@
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { SplitText } from "gsap/SplitText";
 import type { HeroScene } from "./ortho-scene";
 
 /*
  * Drives the home hero: a sticky stage whose scroll progress plays the 3D orthodontic story
- * (crooked teeth, braces, alignment, closed bite) and walks through four text stages. Works on any markup with the data attributes below, so the Next.js
- * page and the offline preview share it.
+ * (crooked teeth, braces, alignment, closed bite) and walks through four text stages. Works on any
+ * markup with the data attributes below, so the Next.js page and the offline preview share it.
  *
  *   [data-hero-story]      tall section (scroll distance)
  *   [data-stage="0..3"]    stacked text blocks, one per step of the orthodontic story
@@ -66,7 +67,7 @@ export function initHeroStory(root: HTMLElement): () => void {
         })
       : null;
 
-  gsap.registerPlugin(ScrollTrigger);
+  gsap.registerPlugin(ScrollTrigger, SplitText);
   // The tall scroll distance is CSS keyed on this attribute, so set it before measuring.
   if (!reduceMotion) root.setAttribute("data-story-active", "");
   const ctx = gsap.context(() => {
@@ -90,12 +91,20 @@ export function initHeroStory(root: HTMLElement): () => void {
     // crooked (0-1.3), braces on (1.3-4.2), teeth move (4.4-7.7), braces off and bite closes (7.6-10).
     // Each message fully leaves before the next arrives, so the copy never overlaps.
     const out = { autoAlpha: 0, y: -30, duration: 0.4 };
-    const from = { autoAlpha: 0, y: 30 };
-    const into = { autoAlpha: 1, y: 0, duration: 0.5 };
+    // Stage titles rise word by word out of a mask (words only, so Arabic letters stay joined).
+    const stageIn = (stage: number, at: number) => {
+      const block = `[data-stage="${stage}"]`;
+      const title = root.querySelector(`${block} h2`);
+      timeline.fromTo(block, { autoAlpha: 0, y: 0 }, { autoAlpha: 1, duration: 0.25 }, at);
+      if (title) {
+        const { words } = SplitText.create(title, { type: "words", wordsClass: "split-word", mask: "words" });
+        timeline.from(words, { yPercent: 115, stagger: 0.06, duration: 0.55, ease: "power3.out" }, at);
+      }
+      timeline.from(`${block} p`, { autoAlpha: 0, y: 16, stagger: 0.1, duration: 0.4 }, at + 0.15);
+    };
     timeline
       .to("[data-scroll-hint]", { autoAlpha: 0, y: 12, duration: 0.4 }, 0)
       .to('[data-stage="0"]', out, 1.1)
-      .fromTo('[data-stage="1"]', from, into, 1.6)
       .fromTo(
         "[data-chip]",
         { autoAlpha: 0, scale: 0.6, y: 20 },
@@ -103,10 +112,11 @@ export function initHeroStory(root: HTMLElement): () => void {
         1.8,
       )
       .to('[data-stage="1"]', out, 3.9)
-      .fromTo('[data-stage="2"]', from, into, 4.4)
       .to('[data-stage="2"]', out, 7.3)
-      .fromTo('[data-stage="3"]', from, into, 7.8)
       .fromTo("[data-progress-fill]", { scaleX: 0 }, { scaleX: 1, ease: "none", duration: 10 }, 0);
+    stageIn(1, 1.6);
+    stageIn(2, 4.4);
+    stageIn(3, 7.8);
   }, root);
 
   return () => {

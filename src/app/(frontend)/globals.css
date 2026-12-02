@@ -420,3 +420,69 @@ body::before {
   background: var(--color-gold-200);
   color: var(--color-ink);
 }
+
+/* ── Gold cursor (lib/motion/cursor.ts), desktop pointers only ── */
+
+.cursor-dot,
+.cursor-ring {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 200;
+  border-radius: 9999px;
+  pointer-events: none;
+  opacity: 0;
+  transition:
+    opacity 0.3s ease,
+    width 0.35s cubic-bezier(0.2, 0.7, 0.2, 1),
+    height 0.35s cubic-bezier(0.2, 0.7, 0.2, 1),
+    background-color 0.35s ease,
+    border-color 0.35s ease;
+}
+.cursor-dot {
+  width: 6px;
+  height: 6px;
+  background: var(--color-gold-700);
+}
+.cursor-ring {
+  width: 38px;
+  height: 38px;
+  border: 1px solid var(--color-gold-500);
+}
+.cursor-ring.is-hover {
+  width: 66px;
+  height: 66px;
+  border-color: var(--color-gold-300);
+  background: rgb(220 195 152 / 0.18);
+}
+.cursor-ring.is-down {
+  width: 30px;
+  height: 30px;
+}
+html.cursor-visible .cursor-dot,
+html.cursor-visible .cursor-ring {
+  opacity: 1;
+}
+html.cursor-text .cursor-dot,
+html.cursor-text .cursor-ring {
+  opacity: 0;
+}
+html.has-cursor,
+html.has-cursor * {
+  cursor: none !important;
+}
+html.has-cursor :is(input:not([type="range"]), textarea, select, [contenteditable="true"]) {
+  cursor: text !important;
+}
+
+/* ── Word reveals (lib/motion/text-reveal.ts) ── */
+
+/* Balanced wrapping fights SplitText's word boxes, so split text wraps normally. */
+[data-split] {
+  text-wrap: wrap;
+}
+/* Room inside each word mask for Arabic dots and marks above and below the line. */
+.split-word-mask {
+  padding-block: 0.2em;
+  margin-block: -0.2em;
+}

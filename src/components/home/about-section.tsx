@@ -41,7 +41,7 @@ export function AboutSection({
             <span aria-hidden className="reveal-line h-px w-8 bg-gold-500" />
             {content.eyebrow}
           </p>
-          <h2 id="about-title" className="text-3xl font-bold text-ink md:text-4xl">
+          <h2 id="about-title" data-split="words" className="text-3xl font-bold text-ink md:text-4xl">
             {content.title}
           </h2>
           {content.subtitle ? <p className="mt-2 text-lg font-medium text-brand-700">{content.subtitle}</p> : null}

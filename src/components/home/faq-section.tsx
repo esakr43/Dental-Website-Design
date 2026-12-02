@@ -29,7 +29,7 @@ export function FaqSection({
             <span aria-hidden className="reveal-line h-px w-8 bg-gold-500" />
             {content.eyebrow}
           </p>
-          <h2 id="faq-title" className="text-3xl font-bold text-ink md:text-4xl">
+          <h2 id="faq-title" data-split="words" className="text-3xl font-bold text-ink md:text-4xl">
             {content.title}
           </h2>
           <ArrowLink href={faqHref} className="mt-5">

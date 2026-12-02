@@ -50,7 +50,7 @@ export function SectionHeading({
   const centered = align === "center";
   return (
     <div
-      {...reveal()}
+      {...reveal(0, "fade")}
       className={cn(
         "mb-10 flex flex-col gap-6 md:mb-12",
         !centered && action && "md:flex-row md:items-end md:justify-between",
@@ -69,10 +69,14 @@ export function SectionHeading({
             {eyebrow}
           </p>
         ) : null}
-        <h2 id={id} className="text-3xl leading-tight font-bold text-ink md:text-4xl">
+        <h2 id={id} data-split="words" className="text-3xl leading-tight font-bold text-ink md:text-4xl">
           {title}
         </h2>
-        {subtitle ? <p className="mt-4 text-lg leading-relaxed text-muted">{subtitle}</p> : null}
+        {subtitle ? (
+          <p data-split="fade" className="mt-4 text-lg leading-relaxed text-muted">
+            {subtitle}
+          </p>
+        ) : null}
       </div>
       {action ? <div className="shrink-0">{action}</div> : null}
     </div>

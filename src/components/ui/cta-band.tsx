@@ -30,13 +30,16 @@ export function CtaBand({
             className="absolute inset-x-0 top-0 h-1 bg-linear-to-r from-transparent via-gold-300 to-transparent"
           />
           <div className="relative mx-auto max-w-2xl">
-            <h2 className="text-3xl font-bold md:text-4xl">{title}</h2>
+            <h2 data-split="words" className="text-3xl font-bold md:text-4xl">
+              {title}
+            </h2>
             <p className="mt-4 text-lg text-brand-50">{body}</p>
             <div className="mt-8 flex flex-wrap justify-center gap-3">
-              <ButtonLink href={bookHref} variant="light" size="lg">
+              <ButtonLink magnetic href={bookHref} variant="light" size="lg">
                 {bookLabel}
               </ButtonLink>
               <ButtonLink
+                magnetic
                 href={whatsappHref}
                 variant="outline-light"
                 className="[&>svg]:text-[#25d366]"

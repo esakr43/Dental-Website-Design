@@ -80,7 +80,9 @@ export default async function ServicePage({ params }: PageProps<"/[locale]/servi
               <span aria-hidden className="size-1.5 rounded-full bg-gold-500" />
               {service.categoryName}
             </p>
-            <h1 className="mt-5 text-4xl font-bold tracking-tight text-ink md:text-5xl">{service.name}</h1>
+            <h1 data-split="words" className="mt-5 text-4xl font-bold tracking-tight text-ink md:text-5xl">
+              {service.name}
+            </h1>
             <p className="mt-5 max-w-xl text-lg leading-relaxed text-muted md:text-xl">{service.summary}</p>
             <div className="mt-8 flex flex-wrap gap-3">
               <ButtonLink href={routes.book(locale)} size="lg">
@@ -129,7 +131,7 @@ export default async function ServicePage({ params }: PageProps<"/[locale]/servi
         <Section labelledBy="intro-title">
           <div {...reveal()} className="grid gap-10 lg:grid-cols-[1.2fr_0.8fr] lg:gap-16">
             <div>
-              <h2 id="intro-title" className="text-3xl font-bold text-ink">
+              <h2 data-split="words" id="intro-title" className="text-3xl font-bold text-ink">
                 {format(dict.service.whatIs, { service: service.name })}
               </h2>
               <div className="mt-5 space-y-4 text-lg leading-relaxed text-muted">
@@ -163,7 +165,7 @@ export default async function ServicePage({ params }: PageProps<"/[locale]/servi
 
       {service.steps.length > 0 ? (
         <Section tone="tint" labelledBy="steps-title">
-          <h2 id="steps-title" className="mb-12 text-center text-3xl font-bold text-ink">
+          <h2 data-split="words" id="steps-title" className="mb-12 text-center text-3xl font-bold text-ink">
             {dict.service.steps}
           </h2>
           <StepsTimeline steps={service.steps} />
@@ -172,7 +174,7 @@ export default async function ServicePage({ params }: PageProps<"/[locale]/servi
 
       {service.cases.length > 0 ? (
         <Section labelledBy="results-title">
-          <h2 id="results-title" className="mb-10 text-3xl font-bold text-ink">
+          <h2 data-split="words" id="results-title" className="mb-10 text-3xl font-bold text-ink">
             {dict.service.results}
           </h2>
           <CaseGrid cases={service.cases} dict={dict} dir={localeDirection[locale]} />
@@ -183,7 +185,7 @@ export default async function ServicePage({ params }: PageProps<"/[locale]/servi
         <div {...reveal()} className="grid gap-10 lg:grid-cols-[1.2fr_0.8fr] lg:gap-16">
           {service.faqs.length > 0 ? (
             <div>
-              <h2 id="service-faq-title" className="mb-8 text-3xl font-bold text-ink">
+              <h2 data-split="words" id="service-faq-title" className="mb-8 text-3xl font-bold text-ink">
                 {dict.service.faq}
               </h2>
               <FaqList items={service.faqs} group={`faq-${service.slug}`} />
@@ -208,7 +210,7 @@ export default async function ServicePage({ params }: PageProps<"/[locale]/servi
 
       {service.related.length > 0 ? (
         <Section labelledBy="related-title">
-          <h2 id="related-title" className="mb-8 text-3xl font-bold text-ink">
+          <h2 data-split="words" id="related-title" className="mb-8 text-3xl font-bold text-ink">
             {dict.service.related}
           </h2>
           <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
