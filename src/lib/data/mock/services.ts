@@ -93,7 +93,7 @@ export const services: CatalogueService[] = [
   {
     slug: "lingual-braces",
     categorySlug: "orthodontics",
-    name: { ar: "التقويم الداخلي (Lingual)", en: "Lingual braces" },
+    name: { ar: "التقويم الداخلي (لينجوال)", en: "Lingual braces" },
     summary: {
       ar: "يُثبَّت على السطح الداخلي للأسنان، فلا يظهر عند الابتسام.",
       en: "Fixed behind the teeth, so they stay hidden when you smile.",

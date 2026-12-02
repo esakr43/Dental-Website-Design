@@ -23,7 +23,7 @@ export function Logo({
       <span dir="ltr" className="flex flex-col leading-none">
         <span
           className={cn(
-            "text-[1.15rem] font-semibold tracking-[0.08em] uppercase",
+            "font-display text-[1.45rem] font-semibold tracking-[0.12em] uppercase",
             tone === "dark" ? "text-ink" : "text-white",
           )}
         >

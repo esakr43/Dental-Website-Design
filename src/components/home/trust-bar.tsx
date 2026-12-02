@@ -20,7 +20,7 @@ export function TrustBar({ items }: { items: HomeContent["trust"] }) {
           return (
             <div key={item.label} className="flex flex-col items-center bg-white px-4 py-6 text-center">
               <dt className="order-2 mt-1 text-sm text-muted">{item.label}</dt>
-              <dd className="order-1 text-2xl font-bold text-brand-700">
+              <dd className="order-1 font-display text-3xl font-semibold text-gold-700">
                 {parts ? (
                   <>
                     <span className="sr-only">{item.value}</span>

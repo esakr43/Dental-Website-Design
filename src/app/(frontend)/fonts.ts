@@ -23,3 +23,23 @@ export const inter = localFont({
   variable: "--font-inter",
   display: "swap",
 });
+
+/** Arabic display serif for headings (bold only, to keep the download small). */
+export const amiri = localFont({
+  src: [{ path: "../../fonts/amiri-arabic-700-normal.woff2", weight: "700", style: "normal" }],
+  variable: "--font-amiri",
+  display: "swap",
+  preload: false,
+});
+
+/** Latin display serif for headings and the wordmark. */
+export const cormorant = localFont({
+  src: [
+    { path: "../../fonts/cormorant-garamond-latin-500-normal.woff2", weight: "500", style: "normal" },
+    { path: "../../fonts/cormorant-garamond-latin-600-normal.woff2", weight: "600", style: "normal" },
+    { path: "../../fonts/cormorant-garamond-latin-700-normal.woff2", weight: "700", style: "normal" },
+    { path: "../../fonts/cormorant-garamond-latin-500-italic.woff2", weight: "500", style: "italic" },
+  ],
+  variable: "--font-cormorant",
+  display: "swap",
+});

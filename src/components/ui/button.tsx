@@ -10,10 +10,11 @@ const base =
 
 const variants: Record<Variant, string> = {
   primary:
-    "bg-brand-600 text-white shadow-[0_10px_24px_-12px_rgb(14_124_134/0.8)] hover:bg-brand-700 hover:shadow-[0_14px_28px_-12px_rgb(14_124_134/0.9)]",
-  secondary: "border border-brand-600/25 bg-white text-brand-700 hover:border-brand-600 hover:bg-brand-50",
-  whatsapp: "bg-whatsapp text-ink hover:bg-[#1fc45d]",
-  light: "bg-white text-brand-700 hover:bg-brand-50",
+    "bg-brand-600 text-ivory shadow-[0_14px_30px_-16px_rgb(43_37_32/0.85)] ring-1 ring-gold-500/30 hover:bg-brand-800 hover:ring-gold-500/70",
+  secondary: "border border-gold-300 bg-white/70 text-ink hover:border-gold-500 hover:bg-white",
+  // Quiet ivory button; only the WhatsApp mark keeps its green so it stays recognisable.
+  whatsapp: "border border-gold-300 bg-white/70 text-ink hover:border-gold-500 hover:bg-white [&>svg]:text-[#1da851]",
+  light: "bg-ivory text-ink hover:bg-white",
   "outline-light": "border border-white/40 text-white hover:border-white hover:bg-white/10",
 };
 

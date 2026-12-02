@@ -40,7 +40,8 @@ export function FaqSection({
             <p className="mb-5 leading-relaxed text-brand-50">{dict.service.priceBody}</p>
             <ButtonLink
               href={whatsappHref}
-              variant="whatsapp"
+              variant="outline-light"
+              className="[&>svg]:text-[#25d366]"
               icon={<BrandIcon kind="whatsapp" className="size-[18px]" />}
             >
               {dict.actions.chatOnWhatsapp}

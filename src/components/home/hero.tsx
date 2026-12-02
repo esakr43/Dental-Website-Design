@@ -34,8 +34,8 @@ export function Hero({
       <div className="hero-stage sticky top-0 flex h-svh min-h-[40rem] flex-col overflow-hidden">
         {/* Background: soft mist, drifting light and an outlined wordmark behind the tooth. */}
         <div aria-hidden className="pointer-events-none absolute inset-0">
-          <div className="absolute inset-0 bg-[radial-gradient(70%_60%_at_70%_45%,#ffffff_0%,#ecfafb_45%,#f6fafb_100%)] rtl:bg-[radial-gradient(70%_60%_at_30%_45%,#ffffff_0%,#ecfafb_45%,#f6fafb_100%)]" />
-          <div className="drift absolute end-[10%] -top-32 size-[34rem] rounded-full bg-brand-200/40 blur-3xl" />
+          <div className="absolute inset-0 bg-[radial-gradient(70%_65%_at_70%_45%,#fffdf9_0%,#f7f0e5_50%,#efe5d6_100%)] rtl:bg-[radial-gradient(70%_65%_at_30%_45%,#fffdf9_0%,#f7f0e5_50%,#efe5d6_100%)]" />
+          <div className="drift absolute end-[10%] -top-32 size-[34rem] rounded-full bg-gold-200/60 blur-3xl" />
           <div className="drift-slow absolute start-[-8rem] bottom-[-10rem] size-[28rem] rounded-full bg-gold-200/45 blur-3xl" />
           <p
             dir="ltr"
@@ -64,7 +64,7 @@ export function Hero({
                   style={delay(120)}
                 >
                   <span className="block">{content.title[0]}</span>
-                  <span className="block bg-linear-to-l from-brand-500 to-brand-800 bg-clip-text text-transparent ltr:bg-linear-to-r">
+                  <span className="block bg-linear-to-l from-gold-700 to-brand-500 bg-clip-text text-transparent ltr:bg-linear-to-r">
                     {content.title[1]}
                   </span>
                 </h1>
@@ -73,7 +73,7 @@ export function Hero({
                 </p>
               </div>
 
-              {content.story.slice(0, 2).map((stage, i) => (
+              {content.story.slice(0, 3).map((stage, i) => (
                 <div key={stage.title} data-stage={i + 1} className="hero-later-stage self-center">
                   <p className="inline-flex items-center gap-2 rounded-full bg-gold-200/60 px-3 py-1 text-sm font-semibold text-gold-700">
                     <span aria-hidden className="text-xs tabular-nums">
@@ -112,13 +112,13 @@ export function Hero({
           </div>
 
           {/* 3D tooth */}
-          <div className="relative order-1 mx-auto aspect-square h-[34svh] max-h-[40rem] lg:order-2 lg:h-auto lg:w-full">
+          <div className="relative order-1 mx-auto aspect-square h-[30svh] max-h-[40rem] lg:order-2 lg:h-auto lg:w-full">
             <Image
               data-tooth-poster
-              src="/images/tooth-hero.webp"
+              src="/images/ortho-hero.webp"
               alt=""
-              width={760}
-              height={760}
+              width={820}
+              height={820}
               priority
               className="hero-poster hero-vignette absolute -inset-[8%] size-[116%] max-w-none object-contain"
             />
@@ -136,7 +136,7 @@ export function Hero({
                   data-chip
                   className={`absolute ${chipPositions[i]} hidden items-center gap-2 rounded-full border border-white/80 bg-white/65 px-3.5 py-2 text-sm font-semibold text-ink shadow-[var(--shadow-soft)] backdrop-blur-md sm:inline-flex`}
                 >
-                  <Icon aria-hidden className="size-4 text-brand-600" strokeWidth={1.75} />
+                  <Icon aria-hidden className="size-4 text-gold-700" strokeWidth={1.75} />
                   {chip}
                 </span>
               );

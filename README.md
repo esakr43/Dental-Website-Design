@@ -15,10 +15,12 @@ Links to pages planned for later phases (about, booking, gallery…) return the 
 - Tailwind CSS v4 with logical (RTL-safe) utilities
 - Built-in Next.js i18n: `/ar` and `/en` under the `[locale]` root segment, read via `next/root-params`
 - Self-hosted fonts: IBM Plex Sans Arabic + Inter (`src/fonts`, SIL OFL)
-- 3D hero: a procedural tooth (signed distance functions + marching cubes, no model file) rendered with
-  Three.js, whitened by scroll through GSAP ScrollTrigger; smooth scrolling with Lenis
-  (`src/lib/hero-scene`, `src/lib/motion`). All free: Three.js and Lenis are MIT, GSAP uses its no-charge
-  standard license
+- Design: light luxury (ivory, champagne gold, espresso), Amiri and Cormorant Garamond display serifs
+  (SIL OFL), a once-per-session gold logo intro and a faint film grain
+- 3D hero: an orthodontic story in Three.js, both jaws generated in code (signed distance functions +
+  marching cubes, no model files): crooked teeth, brackets and wire, alignment, braces off, bite closes.
+  Driven by scroll through GSAP ScrollTrigger, with Lenis smooth scrolling (`src/lib/hero-scene`,
+  `src/lib/motion`). All free: Three.js and Lenis are MIT, GSAP uses its no-charge standard license
 - Official GSAP agent skills live in `.claude/skills` (MIT, from greensock/gsap-skills)
 - Motion: CSS keyframes in `globals.css` plus a tiny scroll-reveal/counter script (`public/motion.js`);
   everything degrades to the final state with reduced motion or no JavaScript

@@ -58,7 +58,7 @@ export function SiteHeader({
         </div>
       </div>
 
-      <div className="border-b border-line bg-white/92 backdrop-blur-md supports-[backdrop-filter]:bg-white/80">
+      <div className="border-b border-line bg-ivory/92 backdrop-blur-md supports-[backdrop-filter]:bg-ivory/80">
         <div className="container-page flex h-18 items-center justify-between gap-4">
           <Logo href={routes.home(locale)} label={settings.clinicName} />
 

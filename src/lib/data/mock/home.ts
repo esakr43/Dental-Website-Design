@@ -6,23 +6,28 @@ export const home: Record<Locale, HomeContent> = {
   ar: {
     hero: {
       eyebrow: "استشاري تقويم الأسنان · الشيخ زايد",
-      title: ["ابتسامة أكثر إشراقًا", "تبدأ بخطة علاج دقيقة"],
+      title: ["فنّ الابتسامة المتناسقة", "بتوقيع استشاري تقويم"],
       subtitle: "د. وائل إبراهيم، استشاري تقويم الأسنان وأخصائي الليزر، بخبرة 20 عامًا في علاج وتجميل الأسنان.",
       badge: "20 عامًا من الخبرة",
       story: [
         {
-          label: "التبييض بالليزر",
-          title: "من الاصفرار إلى بياض طبيعي",
-          body: "تفتيح لون الأسنان داخل العيادة تحت إشراف الدكتور، بنتيجة واضحة غالبًا من الجلسة الأولى.",
+          label: "التقويم",
+          title: "لكل سنة مكانها الصحيح",
+          body: "تقويم يُركَّب بدقة على كل سنة، وفق خطة علاج واضحة تحدد حركتها ومدتها.",
         },
         {
-          label: "التقويم والتجميل",
-          title: "ابتسامة متناسقة تدوم معك",
-          body: "خطة علاج دقيقة من استشاري تقويم بخبرة 20 عامًا، من أول كشف حتى آخر متابعة.",
+          label: "خطوة بخطوة",
+          title: "حركة دقيقة ومدروسة",
+          body: "زيارات متابعة منتظمة يضبط فيها الدكتور التقويم، فتتحرك الأسنان تدريجيًا إلى مكانها.",
+        },
+        {
+          label: "النتيجة",
+          title: "ابتسامة متناسقة وعضّة مظبوطة",
+          body: "بعد فك التقويم: ابتسامة ثابتة ومريحة، وأسنان تتطابق كما ينبغي.",
         },
       ],
-      chips: ["تبييض بالليزر", "تقويم شفاف", "ابتسامة هوليود"],
-      scrollHint: "مرّر لتشاهد التحوّل",
+      chips: ["تقويم معدني", "تقويم شفاف", "تقويم داخلي"],
+      scrollHint: "مرّر لتشاهد رحلة التقويم",
     },
     trust: [
       { value: "+20", label: "عامًا من الخبرة" },
@@ -107,24 +112,29 @@ export const home: Record<Locale, HomeContent> = {
   en: {
     hero: {
       eyebrow: "Consultant Orthodontist · Sheikh Zayed",
-      title: ["A brighter smile", "starts with a precise plan"],
+      title: ["The art of a balanced smile,", "by a consultant orthodontist"],
       subtitle:
         "Dr. Wael Ibrahim, consultant orthodontist and laser specialist, with 20 years of experience in dental and aesthetic care.",
       badge: "20 years of experience",
       story: [
         {
-          label: "Laser whitening",
-          title: "From stained to naturally white",
-          body: "In-clinic whitening under the doctor's supervision, usually with a visible result after the first session.",
+          label: "Braces",
+          title: "Every tooth has its place",
+          body: "Braces fitted precisely on each tooth, following a clear plan for how and when each one moves.",
         },
         {
-          label: "Orthodontics & aesthetics",
-          title: "A balanced smile that lasts",
-          body: "A precise plan from a consultant orthodontist with 20 years of experience, from the first visit to the final check.",
+          label: "Step by step",
+          title: "Precise, considered movement",
+          body: "Regular adjustment visits guide the teeth gradually into position.",
+        },
+        {
+          label: "The result",
+          title: "An aligned smile and a balanced bite",
+          body: "Once the braces come off: a stable, comfortable smile and teeth that meet as they should.",
         },
       ],
-      chips: ["Laser whitening", "Clear braces", "Hollywood smile"],
-      scrollHint: "Scroll to see the change",
+      chips: ["Metal braces", "Clear braces", "Lingual braces"],
+      scrollHint: "Scroll through the orthodontic journey",
     },
     trust: [
       { value: "20+", label: "Years of experience" },

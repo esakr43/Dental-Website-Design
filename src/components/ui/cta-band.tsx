@@ -38,7 +38,8 @@ export function CtaBand({
               </ButtonLink>
               <ButtonLink
                 href={whatsappHref}
-                variant="whatsapp"
+                variant="outline-light"
+                className="[&>svg]:text-[#25d366]"
                 size="lg"
                 icon={<BrandIcon kind="whatsapp" className="size-5" />}
               >

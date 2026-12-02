@@ -196,8 +196,8 @@ export default async function ServicePage({ params }: PageProps<"/[locale]/servi
             <p className="mt-3 leading-relaxed text-brand-50">{dict.service.priceBody}</p>
             <ButtonLink
               href={priceWhatsapp}
-              variant="whatsapp"
-              className="mt-6 w-full"
+              variant="outline-light"
+              className="mt-6 w-full [&>svg]:text-[#25d366]"
               icon={<BrandIcon kind="whatsapp" className="size-[18px]" />}
             >
               {dict.actions.askPrice}

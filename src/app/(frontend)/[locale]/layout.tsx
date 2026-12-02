@@ -6,10 +6,11 @@ import { telHref, whatsappHref } from "@/lib/contact";
 import { getClinicSettings, getServiceCategories } from "@/lib/data";
 import { routes } from "@/lib/routes";
 import { FloatingWhatsApp, MobileActionBar } from "@/components/layout/contact-shortcuts";
+import { Intro, introScript } from "@/components/layout/intro";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
 import { SmoothScroll } from "@/components/motion/smooth-scroll";
-import { inter, plexArabic } from "../fonts";
+import { amiri, cormorant, inter, plexArabic } from "../fonts";
 import "../globals.css";
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
@@ -56,7 +57,15 @@ export default async function LocaleLayout({ children }: LayoutProps<"/[locale]"
   const generalWhatsapp = whatsappHref(settings.whatsapp, dict.whatsappMessages.general);
 
   return (
-    <html lang={locale} dir={localeDirection[locale]} className={`${inter.variable} ${plexArabic.variable}`}>
+    <html
+      suppressHydrationWarning
+      lang={locale}
+      dir={localeDirection[locale]}
+      className={`${inter.variable} ${plexArabic.variable} ${cormorant.variable} ${amiri.variable}`}
+    >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: introScript }} />
+      </head>
       <body className="min-h-dvh overflow-x-clip bg-white pb-16 font-sans text-ink antialiased md:pb-0">
         <a
           href="#main"
@@ -64,6 +73,7 @@ export default async function LocaleLayout({ children }: LayoutProps<"/[locale]"
         >
           {dict.actions.skipToContent}
         </a>
+        <Intro />
         <SiteHeader locale={locale} dict={dict} settings={settings} categories={categories} />
         <main id="main">{children}</main>
         <SiteFooter
