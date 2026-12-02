@@ -158,78 +158,6 @@
   }
 }
 
-@keyframes word-cycle {
-  0% {
-    opacity: 0;
-    transform: translate3d(0, 0.4em, 0);
-    filter: blur(6px);
-  }
-  4%,
-  21% {
-    opacity: 1;
-    transform: none;
-    filter: blur(0);
-  }
-  25%,
-  100% {
-    opacity: 0;
-    transform: translate3d(0, -0.4em, 0);
-    filter: blur(6px);
-  }
-}
-
-@keyframes ken-burns {
-  from {
-    transform: scale(1.02);
-  }
-  to {
-    transform: scale(1.12) translate3d(-1.5%, -1%, 0);
-  }
-}
-
-/* Each slide fades in over 0.9s, holds, then fades out while the next one fades in. */
-@keyframes slide-2 {
-  0% {
-    opacity: 0;
-  }
-  7.5%,
-  50% {
-    opacity: 1;
-  }
-  57.5%,
-  100% {
-    opacity: 0;
-  }
-}
-
-@keyframes slide-3 {
-  0% {
-    opacity: 0;
-  }
-  5%,
-  33.33% {
-    opacity: 1;
-  }
-  38.33%,
-  100% {
-    opacity: 0;
-  }
-}
-
-@keyframes slide-4 {
-  0% {
-    opacity: 0;
-  }
-  3.75%,
-  25% {
-    opacity: 1;
-  }
-  28.75%,
-  100% {
-    opacity: 0;
-  }
-}
-
 @keyframes float-soft {
   0%,
   100% {
@@ -250,20 +178,18 @@
   }
 }
 
-/* Rotating word in the hero title. Four words, three seconds each. */
-.word-rotator {
-  display: inline-grid;
-  vertical-align: top;
-}
-.word-rotator > span {
-  grid-area: 1 / 1;
-  white-space: nowrap;
-}
-
-/* Hero photo slider: stacked slides that cross-fade, each with a slow zoom. */
-.hero-slide {
-  position: absolute;
-  inset: 0;
+@keyframes scroll-dot {
+  0% {
+    opacity: 0;
+    transform: translateY(0);
+  }
+  30% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(12px);
+  }
 }
 
 /* Animated counters: the number lives in CSS so React's markup never changes. */
@@ -280,42 +206,75 @@
   content: attr(data-current);
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .word-rotator > span:not(:first-child),
-  .hero-slide:not(:first-child) {
-    visibility: hidden;
+/* ── Home hero: scroll story around the 3D tooth ── */
+
+/* The tall scroll distance only exists once the story is running (set by hero-story.ts). */
+.hero-story[data-story-active] {
+  height: 260svh;
+}
+@media (width >= 64rem) {
+  .hero-story[data-story-active] {
+    height: 290svh;
   }
+}
+
+/* Later stages wait for GSAP; without it, only the first message shows. */
+.hero-later-stage {
+  visibility: hidden;
+  opacity: 0;
+}
+
+/* Poster image until the WebGL tooth is ready, then a cross-fade. */
+.hero-canvas {
+  opacity: 0;
+  transition: opacity 0.8s ease;
+}
+.hero-poster {
+  transition: opacity 0.8s ease;
+}
+[data-scene-ready] .hero-canvas {
+  opacity: 1;
+}
+[data-scene-ready] .hero-poster {
+  opacity: 0;
+}
+
+/* Fade the 3D layer's edges so the shadow and bubbles never end on a hard line. */
+.hero-vignette {
+  mask-image: radial-gradient(closest-side, black 78%, transparent 100%);
+}
+
+.hero-wordmark {
+  -webkit-text-stroke: 1px rgb(14 124 134 / 0.08);
+}
+
+[data-progress-fill] {
+  transform-origin: left center;
+}
+[dir="rtl"] [data-progress-fill] {
+  transform-origin: right center;
+}
+.hero-story:not([data-story-active]) .hero-progress,
+.hero-story:not([data-story-active]) .hero-scroll-hint {
+  display: none;
+}
+
+/* Smooth scrolling (Lenis) takes over from the CSS smooth behaviour. */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+.lenis.lenis-stopped {
+  overflow: hidden;
 }
 
 @media (prefers-reduced-motion: no-preference) {
   /* Page-load entrance for the hero. */
   .hero-in {
     animation: reveal-up 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) var(--hero-delay, 0ms) backwards;
-  }
-
-  .word-rotator > span {
-    opacity: 0;
-    animation: word-cycle 12s cubic-bezier(0.4, 0, 0.2, 1) infinite;
-    animation-delay: calc(var(--i) * 3s);
-  }
-
-  .hero-slide img {
-    animation: ken-burns 14s ease-in-out infinite alternate;
-  }
-  .hero-slides[data-count="2"] .hero-slide {
-    animation: slide-2 12s infinite;
-    animation-delay: calc(var(--i) * 6s - 0.9s);
-  }
-  .hero-slides[data-count="3"] .hero-slide {
-    animation: slide-3 18s infinite;
-    animation-delay: calc(var(--i) * 6s - 0.9s);
-  }
-  .hero-slides[data-count="4"] .hero-slide {
-    animation: slide-4 24s infinite;
-    animation-delay: calc(var(--i) * 6s - 0.9s);
-  }
-  .hero-slides:not([data-count="1"]) .hero-slide:not(:first-child) {
-    opacity: 0;
   }
 
   .float-soft {
@@ -326,6 +285,9 @@
   }
   .drift-slow {
     animation: drift 26s ease-in-out infinite reverse;
+  }
+  .scroll-dot {
+    animation: scroll-dot 1.6s ease-in-out infinite;
   }
 
   /* Scroll reveal, switched on by public/motion.js (html[data-motion="ready"]). */

@@ -90,16 +90,15 @@ export type SectionHeading = { eyebrow: string; title: string; subtitle?: string
 export type HomeContent = {
   hero: {
     eyebrow: string;
-    /** Full title for screen readers and metadata. */
-    title: string;
-    /** Visual title: titleStart + one rotating word, then titleEnd on the next line. */
-    titleStart: string;
-    rotatingWords: string[];
-    titleEnd: string;
+    /** Two visual lines of the main heading. */
+    title: [string, string];
     subtitle: string;
     badge: string;
-    /** Cross-fading hero photos; the first one is the initial frame. */
-    images: ImageAsset[];
+    /** Text stages revealed while the tooth whitens on scroll. */
+    story: { label: string; title: string; body: string }[];
+    /** Short service labels that float around the tooth. */
+    chips: string[];
+    scrollHint: string;
   };
   trust: { value: string; label: string }[];
   orthodontics: SectionHeading & { helperTitle: string; helperBody: string };

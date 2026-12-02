@@ -15,6 +15,11 @@ Links to pages planned for later phases (about, booking, gallery…) return the 
 - Tailwind CSS v4 with logical (RTL-safe) utilities
 - Built-in Next.js i18n: `/ar` and `/en` under the `[locale]` root segment, read via `next/root-params`
 - Self-hosted fonts: IBM Plex Sans Arabic + Inter (`src/fonts`, SIL OFL)
+- 3D hero: a procedural tooth (signed distance functions + marching cubes, no model file) rendered with
+  Three.js, whitened by scroll through GSAP ScrollTrigger; smooth scrolling with Lenis
+  (`src/lib/hero-scene`, `src/lib/motion`). All free: Three.js and Lenis are MIT, GSAP uses its no-charge
+  standard license
+- Official GSAP agent skills live in `.claude/skills` (MIT, from greensock/gsap-skills)
 - Motion: CSS keyframes in `globals.css` plus a tiny scroll-reveal/counter script (`public/motion.js`);
   everything degrades to the final state with reduced motion or no JavaScript
 - Planned: Payload CMS 3, PostgreSQL (Neon), Cloudflare R2, Resend

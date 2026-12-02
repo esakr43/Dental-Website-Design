@@ -8,6 +8,7 @@ import { routes } from "@/lib/routes";
 import { FloatingWhatsApp, MobileActionBar } from "@/components/layout/contact-shortcuts";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
+import { SmoothScroll } from "@/components/motion/smooth-scroll";
 import { inter, plexArabic } from "../fonts";
 import "../globals.css";
 
@@ -73,6 +74,7 @@ export default async function LocaleLayout({ children }: LayoutProps<"/[locale]"
           tagline={settings.doctorTitle}
         />
         <Script src="/motion.js" strategy="afterInteractive" />
+        <SmoothScroll />
         <FloatingWhatsApp href={generalWhatsapp} label={dict.actions.chatOnWhatsapp} />
         <MobileActionBar
           callHref={telHref(settings.phones.primary)}

@@ -1,20 +1,28 @@
 import type { Locale } from "@/i18n/config";
 import type { CaseStudy, Faq, HomeContent, Testimonial } from "../types";
-import { settings } from "./settings";
 
 // Draft copy for doctor review. Every claim maps to the clinic data or the approved plan.
 export const home: Record<Locale, HomeContent> = {
   ar: {
     hero: {
       eyebrow: "استشاري تقويم الأسنان · الشيخ زايد",
-      title: "ابتسامة متناسقة تبدأ بخطة علاج دقيقة",
-      titleStart: "ابتسامة",
-      rotatingWords: ["متناسقة", "أكثر إشراقًا", "صحية", "واثقة"],
-      titleEnd: "تبدأ بخطة علاج دقيقة",
-      // More slides arrive with the clinic's Instagram photos.
-      images: [settings.ar.doctorPhoto],
+      title: ["ابتسامة أكثر إشراقًا", "تبدأ بخطة علاج دقيقة"],
       subtitle: "د. وائل إبراهيم، استشاري تقويم الأسنان وأخصائي الليزر، بخبرة 20 عامًا في علاج وتجميل الأسنان.",
       badge: "20 عامًا من الخبرة",
+      story: [
+        {
+          label: "التبييض بالليزر",
+          title: "من الاصفرار إلى بياض طبيعي",
+          body: "تفتيح لون الأسنان داخل العيادة تحت إشراف الدكتور، بنتيجة واضحة غالبًا من الجلسة الأولى.",
+        },
+        {
+          label: "التقويم والتجميل",
+          title: "ابتسامة متناسقة تدوم معك",
+          body: "خطة علاج دقيقة من استشاري تقويم بخبرة 20 عامًا، من أول كشف حتى آخر متابعة.",
+        },
+      ],
+      chips: ["تبييض بالليزر", "تقويم شفاف", "ابتسامة هوليود"],
+      scrollHint: "مرّر لتشاهد التحوّل",
     },
     trust: [
       { value: "+20", label: "عامًا من الخبرة" },
@@ -99,14 +107,24 @@ export const home: Record<Locale, HomeContent> = {
   en: {
     hero: {
       eyebrow: "Consultant Orthodontist · Sheikh Zayed",
-      title: "A well-aligned smile starts with a precise plan",
-      titleStart: "A smile that's",
-      rotatingWords: ["aligned", "brighter", "healthier", "confident"],
-      titleEnd: "starts with a precise plan",
-      images: [settings.en.doctorPhoto],
+      title: ["A brighter smile", "starts with a precise plan"],
       subtitle:
         "Dr. Wael Ibrahim, consultant orthodontist and laser specialist, with 20 years of experience in dental and aesthetic care.",
       badge: "20 years of experience",
+      story: [
+        {
+          label: "Laser whitening",
+          title: "From stained to naturally white",
+          body: "In-clinic whitening under the doctor's supervision, usually with a visible result after the first session.",
+        },
+        {
+          label: "Orthodontics & aesthetics",
+          title: "A balanced smile that lasts",
+          body: "A precise plan from a consultant orthodontist with 20 years of experience, from the first visit to the final check.",
+        },
+      ],
+      chips: ["Laser whitening", "Clear braces", "Hollywood smile"],
+      scrollHint: "Scroll to see the change",
     },
     trust: [
       { value: "20+", label: "Years of experience" },
