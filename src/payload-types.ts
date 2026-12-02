@@ -854,9 +854,13 @@ export interface Setting {
    */
   area: string;
   /**
-   * The clinic's Google Maps link.
+   * The clinic's Google Maps link, opened by the Directions button.
    */
   mapUrl: string;
+  /**
+   * The Plus Code from Google Maps (e.g. 3W8M+QC2) or coordinates (e.g. 30.0669, 30.9335).
+   */
+  mapLocation?: string | null;
   hours?:
     | {
         day: '0' | '1' | '2' | '3' | '4' | '5' | '6';
@@ -1288,6 +1292,7 @@ export interface SettingsSelect<T extends boolean = true> {
   address?: T;
   area?: T;
   mapUrl?: T;
+  mapLocation?: T;
   hours?:
     | T
     | {

@@ -67,6 +67,7 @@ export async function seed(payload: Payload): Promise<boolean> {
         address: s.address,
         area: s.area,
         mapUrl: s.mapUrl,
+        mapLocation: "3W8M+QC2",
         hours: s.hours.map((h) =>
           h.closed
             ? { day: String(h.day) as Day, closed: true }

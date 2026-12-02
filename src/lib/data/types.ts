@@ -27,6 +27,8 @@ export type ClinicSettings = {
   address: string;
   area: string;
   mapUrl: string;
+  /** Pin for the embedded map; null hides the map. */
+  location: { lat: number; lng: number } | null;
   hours: OpeningHours[];
   socials: { kind: SocialKind; label: string; url: string }[];
   /** Entered by the doctor in the dashboard; hidden while null. */

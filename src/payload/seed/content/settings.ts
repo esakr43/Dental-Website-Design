@@ -19,6 +19,8 @@ const shared = {
   whatsapp: "01223050050",
   emails: ["gemsdentist@gmail.com", "dr.waelibrahimamer@gmail.com"],
   mapUrl: "https://share.google/DLRXO7CzSTbesqKUO",
+  // Plus Code sent by the clinic for the map pin (Westown, Sodic West, Sheikh Zayed).
+  location: { lat: 30.0668875, lng: 30.933515625 },
   hours,
   socials: [
     { kind: "instagram", label: "Instagram", url: "https://instagram.com/gemsdentist" },

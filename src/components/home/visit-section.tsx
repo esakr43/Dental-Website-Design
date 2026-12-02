@@ -3,6 +3,7 @@ import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries/ar";
 import { formatPhone, telHref, whatsappHref } from "@/lib/contact";
 import type { ClinicSettings, SectionHeading as Heading } from "@/lib/data/types";
+import { mapEmbedUrl } from "@/lib/geo";
 import { formatDayRange, groupOpeningHours } from "@/lib/hours";
 import { BrandIcon } from "@/components/icons/brand-icon";
 import { ButtonLink } from "@/components/ui/button";
@@ -97,15 +98,43 @@ export function VisitSection({
           </div>
         </div>
 
-        <a
-          href={settings.mapUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="block min-h-80"
-          {...reveal(1, "zoom")}
-        >
-          <MediaPlaceholder kind="map" label={dict.labels.mapSoon} className="size-full min-h-80" />
-        </a>
+        {settings.location ? (
+          <div
+            {...reveal(1, "zoom")}
+            className="relative min-h-80 overflow-hidden rounded-[var(--radius-card)] bg-surface ring-1 ring-line"
+          >
+            {/* Shown while the map loads, or if Google Maps is unreachable. */}
+            <MapPin aria-hidden className="absolute inset-0 m-auto size-8 text-gold-500" strokeWidth={1.5} />
+            {/* Google loads only when the visitor scrolls here (no API key, no script on the page). */}
+            <iframe
+              src={mapEmbedUrl(settings.location, locale)}
+              title={dict.labels.mapTitle}
+              loading="lazy"
+              referrerPolicy="no-referrer-when-downgrade"
+              allowFullScreen
+              className="absolute inset-0 size-full border-0 [filter:saturate(0.85)_sepia(0.06)]"
+            />
+            <a
+              href={settings.mapUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="absolute start-4 bottom-4 inline-flex items-center gap-2 rounded-full bg-ivory/95 px-4 py-2 text-sm font-semibold text-ink shadow-[var(--shadow-soft)] ring-1 ring-gold-300 backdrop-blur transition-colors hover:bg-white"
+            >
+              <MapPin aria-hidden className="size-4 text-gold-700" />
+              {dict.actions.openInMaps}
+            </a>
+          </div>
+        ) : (
+          <a
+            href={settings.mapUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="block min-h-80"
+            {...reveal(1, "zoom")}
+          >
+            <MediaPlaceholder kind="map" label={dict.labels.mapSoon} className="size-full min-h-80" />
+          </a>
+        )}
       </div>
     </Section>
   );

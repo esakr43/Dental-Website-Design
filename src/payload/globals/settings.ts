@@ -1,4 +1,5 @@
 import type { GlobalConfig } from "payload";
+import { parseLocation } from "@/lib/geo";
 import { anyone, authenticated } from "../access";
 import { dayOptions, groups, t, timeOptions } from "../fields/shared";
 import { contentTags, revalidateGlobal } from "../hooks/revalidate";
@@ -114,7 +115,27 @@ export const Settings: GlobalConfig = {
               type: "text",
               required: true,
               label: t("لينك الخريطة", "Map link"),
-              admin: { description: t("لينك جوجل ماب للعيادة.", "The clinic's Google Maps link.") },
+              admin: {
+                description: t(
+                  "لينك صفحة العيادة على جوجل ماب. زرار «الاتجاهات» بيفتحه.",
+                  "The clinic's Google Maps link, opened by the Directions button.",
+                ),
+              },
+            },
+            {
+              name: "mapLocation",
+              type: "text",
+              label: t("مكان الدبوس على الخريطة", "Map pin location"),
+              admin: {
+                description: t(
+                  "الـ Plus Code من جوجل ماب (زي 3W8M+QC2) أو الإحداثيات (زي 30.0669, 30.9335). الخريطة اللي في الموقع بتتحط عليه.",
+                  "The Plus Code from Google Maps (e.g. 3W8M+QC2) or coordinates (e.g. 30.0669, 30.9335).",
+                ),
+              },
+              validate: (value: unknown) =>
+                !value ||
+                (typeof value === "string" && parseLocation(value) !== null) ||
+                "مش قادر أقرا المكان ده. انسخ الـ Plus Code أو الإحداثيات من جوجل ماب · Paste a Plus Code or coordinates from Google Maps",
             },
           ],
         },

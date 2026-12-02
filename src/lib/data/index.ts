@@ -9,6 +9,7 @@ import config from "@payload-config";
 import { cacheLife, cacheTag } from "next/cache";
 import { getPayload, type Where } from "payload";
 import type { Locale } from "@/i18n/config";
+import { parseLocation } from "@/lib/geo";
 import type {
   Case as CaseDoc,
   Category as CategoryDoc,
@@ -93,6 +94,7 @@ export async function getClinicSettings(locale: Locale): Promise<ClinicSettings>
     address: s.address,
     area: s.area,
     mapUrl: s.mapUrl,
+    location: parseLocation(s.mapLocation),
     hours,
     socials: (s.socials ?? []).map(({ kind, url }) => ({ kind, url, label: socialLabels[kind] })),
     googleReviews: rating
