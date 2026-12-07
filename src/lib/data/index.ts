@@ -124,6 +124,8 @@ export async function getClinicSettings(locale: Locale): Promise<ClinicSettings>
       call: s.booking?.callEnabled !== false,
       form: s.booking?.formEnabled === true,
     },
+    layout: s.siteLayout === "pages" ? "pages" : "single",
+    locale,
   };
 }
 

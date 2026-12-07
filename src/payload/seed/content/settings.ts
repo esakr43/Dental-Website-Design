@@ -32,9 +32,10 @@ const shared = {
   // Unknown until the doctor enters it; the UI hides rating badges while this is null.
   googleReviews: null,
   booking: { whatsapp: true, call: true, form: false },
+  layout: "single",
 } satisfies Omit<
   ClinicSettings,
-  "doctorName" | "doctorTitle" | "address" | "area" | "doctorPhoto" | "whatsappMessages"
+  "doctorName" | "doctorTitle" | "address" | "area" | "doctorPhoto" | "whatsappMessages" | "locale"
 >;
 
 /** Patient-facing messages sent from the dashboard (Phase 3 buttons); editable in Settings. */
@@ -52,6 +53,7 @@ export const doctorMessages: Record<Locale, { confirmation: string; reminder: st
 export const settings: Record<Locale, ClinicSettings> = {
   ar: {
     ...shared,
+    locale: "ar",
     doctorName: "د. وائل إبراهيم",
     doctorTitle: "استشاري تقويم الأسنان وأخصائي الليزر",
     address: "عيادة 105، مجمع الندى الطبي، Westown، سوديك ويست، بيفرلي هيلز، الشيخ زايد، الجيزة",
@@ -69,6 +71,7 @@ export const settings: Record<Locale, ClinicSettings> = {
   },
   en: {
     ...shared,
+    locale: "en",
     doctorName: "Dr. Wael Ibrahim",
     doctorTitle: "Consultant Orthodontist & Laser Specialist",
     address: "Clinic 105, El Nada Clinic Complex, Westown, Sodic West, Beverly Hills, Sheikh Zayed, Giza",

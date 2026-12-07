@@ -1,7 +1,7 @@
 import { Clock, Mail, MapPin, Phone } from "lucide-react";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries/ar";
-import { sectionIds } from "@/lib/booking";
+import { categoryHref } from "@/lib/booking";
 import { formatPhone, telHref } from "@/lib/contact";
 import type { ClinicSettings, PrivacyPolicy, ServiceCategory } from "@/lib/data/types";
 import { formatDayRange, groupOpeningHours } from "@/lib/hours";
@@ -70,10 +70,7 @@ export async function SiteFooter({
           <ul className="space-y-2.5">
             {categories.map((category) => (
               <li key={category.slug}>
-                <a
-                  href={category.isPrimary ? `#${sectionIds.services}` : `#category-${category.slug}`}
-                  className="transition-colors hover:text-gold-300"
-                >
+                <a href={categoryHref(settings, category)} className="transition-colors hover:text-gold-300">
                   {category.name}
                 </a>
               </li>

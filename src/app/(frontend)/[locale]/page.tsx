@@ -20,9 +20,13 @@ import { TestimonialsSection } from "@/components/home/testimonials-section";
 import { TrustBar } from "@/components/home/trust-bar";
 import { VisitSection } from "@/components/home/visit-section";
 import { WhySection } from "@/components/home/why-section";
+import { ExploreSection } from "@/components/home/explore-section";
 import { CtaBand } from "@/components/ui/cta-band";
 
-/** The whole site on one page. Sections with no published content (cases, reviews) stay hidden. */
+/**
+ * Home. With the single layout it holds the whole site; with the pages layout it is a short
+ * introduction that leads to the other pages. Cases and reviews stay hidden until one is published.
+ */
 export default async function HomePage() {
   const locale = await getLocale();
   const [dict, settings, content, categories, cases, testimonials, faqs, privacy] = await Promise.all([
@@ -35,6 +39,25 @@ export default async function HomePage() {
     getGeneralFaqs(locale),
     getPrivacyPolicy(locale),
   ]);
+
+  if (settings.layout === "pages") {
+    return (
+      <>
+        <Hero content={content.hero} settings={settings} dict={dict} />
+        <TrustBar items={content.trust} />
+        <ExploreSection locale={locale} dict={dict} showFaq={faqs.length > 0} />
+        <WhySection content={content.why} />
+        <CasesSection content={content.cases} cases={cases} dict={dict} dir={localeDirection[locale]} />
+        <TestimonialsSection
+          content={content.testimonials}
+          testimonials={testimonials}
+          settings={settings}
+          dict={dict}
+        />
+        <CtaBand title={content.cta.title} body={content.cta.body} settings={settings} dict={dict} />
+      </>
+    );
+  }
 
   const primary = categories.find((category) => category.isPrimary);
   const others = categories.filter((category) => !category.isPrimary);

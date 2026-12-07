@@ -6,6 +6,7 @@ import { createPortal } from "react-dom";
 import type { Locale } from "@/i18n/config";
 import { buttonClasses } from "@/components/ui/button";
 import { LanguageSwitcher } from "./language-switcher";
+import { NavLink } from "./nav-link";
 
 export type MobileNavLink = { href: string; label: string };
 
@@ -70,13 +71,13 @@ export function MobileNav({
                 <ul className="flex flex-col">
                   {links.map((link) => (
                     <li key={link.href} className="border-b border-line">
-                      <a
+                      <NavLink
                         href={link.href}
                         onClick={close}
-                        className="flex h-14 items-center text-lg font-semibold text-ink"
+                        className="flex h-14 items-center text-lg font-semibold text-ink aria-[current=page]:text-brand-700"
                       >
                         {link.label}
-                      </a>
+                      </NavLink>
                     </li>
                   ))}
                 </ul>

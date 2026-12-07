@@ -2,8 +2,9 @@ import type { Metadata, Viewport } from "next";
 import Script from "next/script";
 import { localeDirection, locales } from "@/i18n/config";
 import { getDictionary, getLocale } from "@/i18n/server";
-import { generalWhatsapp, sectionIds } from "@/lib/booking";
+import { generalWhatsapp, sectionHref } from "@/lib/booking";
 import { telHref } from "@/lib/contact";
+import { routes } from "@/lib/routes";
 import {
   getCases,
   getClinicSettings,
@@ -67,15 +68,25 @@ export default async function LocaleLayout({ children }: LayoutProps<"/[locale]"
     getPrivacyPolicy(locale),
   ]);
   const whatsapp = generalWhatsapp(settings);
-  // Section anchors, only for the sections the page actually shows.
-  const links = [
-    { href: `#${sectionIds.services}`, label: dict.nav.services },
-    { href: `#${sectionIds.doctor}`, label: dict.nav.about },
-    cases.length > 0 ? { href: `#${sectionIds.cases}`, label: dict.nav.gallery } : null,
-    testimonials.length > 0 ? { href: `#${sectionIds.reviews}`, label: dict.nav.reviews } : null,
-    faqs.length > 0 ? { href: `#${sectionIds.faq}`, label: dict.nav.faq } : null,
-    { href: `#${sectionIds.visit}`, label: dict.nav.contact },
-  ].filter((link) => link !== null);
+  // Single page: section anchors, only for the sections the page shows. Pages: the five pages.
+  const links = (
+    settings.layout === "pages"
+      ? [
+          { href: routes.home(locale), label: dict.nav.home },
+          { href: routes.services(locale), label: dict.nav.services },
+          { href: routes.about(locale), label: dict.nav.about },
+          faqs.length > 0 ? { href: routes.faq(locale), label: dict.nav.faq } : null,
+          { href: routes.contact(locale), label: dict.nav.contact },
+        ]
+      : [
+          { href: sectionHref(settings, "services"), label: dict.nav.services },
+          { href: sectionHref(settings, "doctor"), label: dict.nav.about },
+          cases.length > 0 ? { href: sectionHref(settings, "cases"), label: dict.nav.gallery } : null,
+          testimonials.length > 0 ? { href: sectionHref(settings, "reviews"), label: dict.nav.reviews } : null,
+          faqs.length > 0 ? { href: sectionHref(settings, "faq"), label: dict.nav.faq } : null,
+          { href: sectionHref(settings, "visit"), label: dict.nav.contact },
+        ]
+  ).filter((link) => link !== null);
 
   return (
     <html
@@ -113,7 +124,7 @@ export default async function LocaleLayout({ children }: LayoutProps<"/[locale]"
         <MobileActionBar
           callHref={settings.booking.call ? telHref(settings.phones.primary) : null}
           whatsappHref={whatsapp}
-          bookHref={settings.booking.form ? `#${sectionIds.book}` : null}
+          bookHref={settings.booking.form ? sectionHref(settings, "book") : null}
           labels={{ call: dict.actions.call, whatsapp: dict.actions.whatsapp, book: dict.actions.book }}
         />
       </body>

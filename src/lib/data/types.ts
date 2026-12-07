@@ -3,6 +3,8 @@
  * from the Payload collections and globals the doctor edits in the dashboard.
  */
 
+import type { Locale } from "@/i18n/config";
+
 export type ImageAsset = {
   src: string;
   width: number;
@@ -40,7 +42,12 @@ export type ClinicSettings = {
   siteDescription?: string;
   /** Which booking channels the doctor has switched on in Settings. */
   booking: { whatsapp: boolean; call: boolean; form: boolean };
+  /** "single": the whole site on one page; "pages": Home, Services, About, FAQ and Contact pages. */
+  layout: SiteLayout;
+  locale: Locale;
 };
+
+export type SiteLayout = "single" | "pages";
 
 export type CategoryIcon = "orthodontics" | "cosmetic" | "general" | "implants" | "prosthetics" | "kids";
 

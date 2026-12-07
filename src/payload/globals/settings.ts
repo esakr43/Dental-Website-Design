@@ -30,6 +30,31 @@ export const Settings: GlobalConfig = {
       type: "tabs",
       tabs: [
         {
+          label: t("شكل الموقع", "Site layout"),
+          description: t(
+            "اختار الموقع يظهر إزاي للزوار. المحتوى نفسه واحد في الشكلين، فتقدر تبدّل في أي وقت.",
+            "Choose how visitors see the site. The content is the same in both, so you can switch at any time.",
+          ),
+          fields: [
+            {
+              name: "siteLayout",
+              type: "radio",
+              defaultValue: "single",
+              label: t("شكل الموقع", "Site layout"),
+              options: [
+                { value: "single", label: t("صفحة واحدة فيها كل حاجة", "One page with everything") },
+                {
+                  value: "pages",
+                  label: t(
+                    "صفحات: الرئيسية، الخدمات، عن الدكتور، الأسئلة الشائعة، تواصل",
+                    "Pages: Home, Services, About the doctor, FAQ, Contact",
+                  ),
+                },
+              ],
+            },
+          ],
+        },
+        {
           label: t("الحجز", "Booking"),
           description: t(
             "اختار الزوار يحجزوا إزاي. أي زرار تقفله بيختفي من الموقع كله.",

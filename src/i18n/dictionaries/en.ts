@@ -36,6 +36,25 @@ export const en: Dictionary = {
     close: "Close",
     skipToContent: "Skip to content",
   },
+  pages: {
+    explore: { eyebrow: "Explore the clinic", title: "Everything you need to know", open: "Open page" },
+    services: {
+      title: "Our services",
+      intro: "Orthodontics is our specialty, alongside everything else your teeth need under one roof.",
+    },
+    about: {
+      title: "About the doctor",
+      intro: "Meet the doctor: experience, training and approach to care, and why patients trust the clinic.",
+    },
+    faq: {
+      title: "Frequently asked questions",
+      intro: "Quick answers to the questions we hear most. If yours isn't here, just ask.",
+    },
+    contact: {
+      title: "Contact us",
+      intro: "Address, opening hours and ways to book, all in one place.",
+    },
+  },
   labels: {
     before: "Before",
     after: "After",

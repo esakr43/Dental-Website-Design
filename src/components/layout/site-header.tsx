@@ -10,6 +10,7 @@ import { ButtonLink } from "@/components/ui/button";
 import { LanguageSwitcher } from "./language-switcher";
 import { Logo } from "./logo";
 import { MobileNav, type MobileNavLink } from "./mobile-nav";
+import { NavLink } from "./nav-link";
 
 export function SiteHeader({
   locale,
@@ -20,7 +21,7 @@ export function SiteHeader({
   locale: Locale;
   dict: Dictionary;
   settings: ClinicSettings;
-  /** Section anchors on the page, already filtered to the sections that are shown. */
+  /** Section anchors (single page) or page links (pages layout), already filtered to what is shown. */
   links: MobileNavLink[];
 }) {
   const openRow = groupOpeningHours(settings.hours, locale).find((row) => row.time);
@@ -62,12 +63,12 @@ export function SiteHeader({
             <ul className="flex items-center gap-1 text-[0.95rem] font-medium">
               {links.map((link) => (
                 <li key={link.href}>
-                  <a
+                  <NavLink
                     href={link.href}
-                    className="flex h-10 items-center rounded-full px-3 text-ink transition-colors hover:bg-brand-50 hover:text-brand-700"
+                    className="flex h-10 items-center rounded-full px-3 text-ink transition-colors hover:bg-brand-50 hover:text-brand-700 aria-[current=page]:bg-brand-50 aria-[current=page]:text-brand-700"
                   >
                     {link.label}
-                  </a>
+                  </NavLink>
                 </li>
               ))}
             </ul>

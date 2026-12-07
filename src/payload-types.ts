@@ -839,6 +839,7 @@ export interface Doctor {
  */
 export interface Setting {
   id: number;
+  siteLayout?: ('single' | 'pages') | null;
   booking?: {
     whatsappEnabled?: boolean | null;
     callEnabled?: boolean | null;
@@ -1295,6 +1296,7 @@ export interface DoctorSelect<T extends boolean = true> {
  * via the `definition` "settings_select".
  */
 export interface SettingsSelect<T extends boolean = true> {
+  siteLayout?: T;
   booking?:
     | T
     | {

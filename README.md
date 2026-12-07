@@ -5,7 +5,10 @@ The full plan (scope, design, dashboard, phases) lives in the shared planning do
 
 ## Status
 
-**One page per language** (`/ar`, `/en`) holding the whole site, managed from a dashboard (Payload CMS)
+Two layouts, picked in the dashboard (Settings > Site layout): **one page** per language (`/ar`, `/en`)
+holding the whole site, or **pages** (Home, Services, About the doctor, FAQ, Contact at `/ar/services`,
+`/ar/about`, `/ar/faq`, `/ar/contact`). Header, footer and booking links follow the choice, and the four
+pages redirect to their section while the one-page layout is on. Managed from a dashboard (Payload CMS)
 in the same Next.js app on SQLite (one database file). Every text, photo, service, FAQ, opening hour and phone number
 comes from the dashboard; saving there updates the page on its next visit.
 
@@ -85,7 +88,7 @@ change a collection, run `pnpm generate:types` and `pnpm db:migration <name>`, t
 | مكتبة الصور والفيديو (Media)   | Photos up to 10 MB, videos up to 100 MB, alt text in both languages        |
 | الصفحة الرئيسية (Homepage)     | Every section's text, the scroll-story stages, highlights                  |
 | عن الدكتور (About the doctor)  | Name, title, photo, bio, credentials                                       |
-| إعدادات العيادة (Settings)     | Booking switches, phones, WhatsApp, address, map pin, hours, Google        |
+| إعدادات العيادة (Settings)     | Site layout, booking switches, phones, WhatsApp, address, map pin, hours   |
 | إحصائيات الزوار (Statistics)   | Visitors, visits and contact clicks per period, sources, devices           |
 | سياسة الخصوصية (Privacy)       | Policy text and how long booking requests are kept                         |
 

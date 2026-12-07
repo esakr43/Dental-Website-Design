@@ -76,6 +76,7 @@ export async function seed(payload: Payload): Promise<boolean> {
           area: s.area,
           mapUrl: s.mapUrl,
           mapLocation: "3W8M+QC2",
+          siteLayout: s.layout,
           booking: {
             whatsappEnabled: true,
             callEnabled: true,
