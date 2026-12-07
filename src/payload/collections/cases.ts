@@ -12,10 +12,10 @@ export const Cases: CollectionConfig = {
   admin: {
     useAsTitle: "title",
     group: groups.content,
-    defaultColumns: ["title", "service", "showOnHome", "_status"],
+    defaultColumns: ["title", "service", "_status"],
     description: t(
-      "حالات حقيقية بس، وبعد موافقة المريض. الخدمة اللي مالهاش حالات، قسم قبل وبعد بتاعها بيختفي لوحده.",
-      "Real cases only, with the patient's consent. Services without cases hide the section automatically.",
+      "حالات حقيقية بس، وبعد موافقة المريض. القسم بيظهر في الموقع أول ما تنشر أول حالة.",
+      "Real cases only, with the patient's consent. The section appears once the first case is published.",
     ),
   },
   access: {
@@ -63,13 +63,6 @@ export const Cases: CollectionConfig = {
       label: t("وصف قصير", "Short description"),
     },
     consentField(t("المريض موافق كتابةً على نشر الصور", "Patient gave written consent to publish")),
-    {
-      name: "showOnHome",
-      type: "checkbox",
-      defaultValue: false,
-      label: t("تظهر في الرئيسية", "Show on the homepage"),
-      admin: { position: "sidebar" },
-    },
     hiddenField(),
   ],
 };

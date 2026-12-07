@@ -28,6 +28,7 @@ export interface Config {
     faqs: Faq;
     media: Media;
     users: User;
+    'analytics-events': AnalyticsEvent;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
@@ -50,6 +51,7 @@ export interface Config {
     faqs: FaqsSelect<false> | FaqsSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
+    'analytics-events': AnalyticsEventsSelect<false> | AnalyticsEventsSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
@@ -100,7 +102,7 @@ export interface UserAuthOperations {
   };
 }
 /**
- * Every booking request in one place. Add WhatsApp requests with Create New so none get lost.
+ * Requests from the site's booking form (when switched on in Settings) and ones you add from WhatsApp or phone.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "bookings".
@@ -120,12 +122,13 @@ export interface Booking {
   appointment?: string | null;
   doctorNotes?: string | null;
   source: 'form' | 'manual';
+  clientHash?: string | null;
   consent?: boolean | null;
   updatedAt: string;
   createdAt: string;
 }
 /**
- * Each service has its own page. Drag rows to change the order.
+ * Services shown in the services section. Drag rows to change the order.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "services".
@@ -136,7 +139,7 @@ export interface Service {
   name: string;
   category: number | Category;
   /**
-   * Shown on service cards and under the page title.
+   * Shown on the service card.
    */
   summary: string;
   image?: (number | null) | Media;
@@ -174,13 +177,6 @@ export interface Service {
     docs?: (number | Faq)[];
     hasNextPage?: boolean;
     totalDocs?: number;
-  };
-  /**
-   * Optional. When empty, the name and summary are used.
-   */
-  seo?: {
-    title?: string | null;
-    description?: string | null;
   };
   /**
    * Lowercase English words joined by dashes, e.g. metal-braces. Changing it breaks the old link.
@@ -259,7 +255,7 @@ export interface Media {
   };
 }
 /**
- * Pick a service to show the question on its page, or tick Homepage to show it there.
+ * Without a service the question shows in the FAQ section; with one, in that service's Learn more.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "faqs".
@@ -270,7 +266,6 @@ export interface Faq {
   question: string;
   answer: string;
   service?: (number | null) | Service;
-  showOnHome?: boolean | null;
   /**
    * Kept here but not shown to visitors.
    */
@@ -280,7 +275,7 @@ export interface Faq {
   _status?: ('draft' | 'published') | null;
 }
 /**
- * Real cases only, with the patient's consent. Services without cases hide the section automatically.
+ * Real cases only, with the patient's consent. The section appears once the first case is published.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "cases".
@@ -294,7 +289,6 @@ export interface Case {
   after: number | Media;
   description?: string | null;
   consent: boolean;
-  showOnHome?: boolean | null;
   /**
    * Kept here but not shown to visitors.
    */
@@ -304,7 +298,7 @@ export interface Case {
   _status?: ('draft' | 'published') | null;
 }
 /**
- * Written and video reviews. Use a first name or initials only.
+ * Written and video reviews, first name or initials only. The section appears once the first review is published.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "testimonials".
@@ -326,7 +320,6 @@ export interface Testimonial {
   service?: (number | null) | Service;
   source?: ('google' | 'whatsapp' | 'instagram' | 'clinic') | null;
   consent: boolean;
-  showOnHome?: boolean | null;
   /**
    * Kept here but not shown to visitors.
    */
@@ -363,6 +356,21 @@ export interface User {
     | null;
   password?: string | null;
   collection: 'users';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "analytics-events".
+ */
+export interface AnalyticsEvent {
+  id: number;
+  type: 'pageview' | 'whatsapp' | 'call';
+  visitor: string;
+  session: string;
+  source?: ('direct' | 'google' | 'facebook' | 'instagram' | 'tiktok' | 'youtube' | 'other') | null;
+  device?: ('mobile' | 'tablet' | 'desktop') | null;
+  locale?: ('ar' | 'en') | null;
+  updatedAt: string;
+  createdAt: string;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -419,6 +427,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'users';
         value: number | User;
+      } | null)
+    | ({
+        relationTo: 'analytics-events';
+        value: number | AnalyticsEvent;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -477,6 +489,7 @@ export interface BookingsSelect<T extends boolean = true> {
   appointment?: T;
   doctorNotes?: T;
   source?: T;
+  clientHash?: T;
   consent?: T;
   updatedAt?: T;
   createdAt?: T;
@@ -513,12 +526,6 @@ export interface ServicesSelect<T extends boolean = true> {
         id?: T;
       };
   faqs?: T;
-  seo?:
-    | T
-    | {
-        title?: T;
-        description?: T;
-      };
   slug?: T;
   hidden?: T;
   updatedAt?: T;
@@ -552,7 +559,6 @@ export interface CasesSelect<T extends boolean = true> {
   after?: T;
   description?: T;
   consent?: T;
-  showOnHome?: T;
   hidden?: T;
   updatedAt?: T;
   createdAt?: T;
@@ -572,7 +578,6 @@ export interface TestimonialsSelect<T extends boolean = true> {
   service?: T;
   source?: T;
   consent?: T;
-  showOnHome?: T;
   hidden?: T;
   updatedAt?: T;
   createdAt?: T;
@@ -587,7 +592,6 @@ export interface FaqsSelect<T extends boolean = true> {
   question?: T;
   answer?: T;
   service?: T;
-  showOnHome?: T;
   hidden?: T;
   updatedAt?: T;
   createdAt?: T;
@@ -650,6 +654,20 @@ export interface UsersSelect<T extends boolean = true> {
         createdAt?: T;
         expiresAt?: T;
       };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "analytics-events_select".
+ */
+export interface AnalyticsEventsSelect<T extends boolean = true> {
+  type?: T;
+  visitor?: T;
+  session?: T;
+  source?: T;
+  device?: T;
+  locale?: T;
+  updatedAt?: T;
+  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -825,6 +843,15 @@ export interface Doctor {
  */
 export interface Setting {
   id: number;
+  booking?: {
+    whatsappEnabled?: boolean | null;
+    callEnabled?: boolean | null;
+    /**
+     * When on, every request arrives in Booking requests and is emailed to you.
+     */
+    formEnabled?: boolean | null;
+    notifyEmail?: string | null;
+  };
   /**
    * Shown in English in both languages.
    */
@@ -1272,6 +1299,14 @@ export interface DoctorSelect<T extends boolean = true> {
  * via the `definition` "settings_select".
  */
 export interface SettingsSelect<T extends boolean = true> {
+  booking?:
+    | T
+    | {
+        whatsappEnabled?: T;
+        callEnabled?: T;
+        formEnabled?: T;
+        notifyEmail?: T;
+      };
   clinicName?: T;
   phonePrimary?: T;
   phoneSecondary?: T;

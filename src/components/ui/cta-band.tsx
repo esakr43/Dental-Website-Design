@@ -1,3 +1,8 @@
+import { Phone } from "lucide-react";
+import type { Dictionary } from "@/i18n/dictionaries/ar";
+import { generalWhatsapp, primaryBooking } from "@/lib/booking";
+import { telHref } from "@/lib/contact";
+import type { ClinicSettings } from "@/lib/data/types";
 import { BrandIcon } from "@/components/icons/brand-icon";
 import { ButtonLink } from "./button";
 import { reveal } from "@/lib/reveal";
@@ -5,18 +10,17 @@ import { reveal } from "@/lib/reveal";
 export function CtaBand({
   title,
   body,
-  bookHref,
-  bookLabel,
-  whatsappHref,
-  whatsappLabel,
+  settings,
+  dict,
 }: {
   title: string;
   body: string;
-  bookHref: string;
-  bookLabel: string;
-  whatsappHref: string;
-  whatsappLabel: string;
+  settings: ClinicSettings;
+  dict: Dictionary;
 }) {
+  const book = primaryBooking(settings, dict);
+  const whatsapp = book?.kind !== "whatsapp" ? generalWhatsapp(settings) : null;
+  const call = !whatsapp && book?.kind !== "call" && settings.booking.call ? telHref(settings.phones.primary) : null;
   return (
     <section className="pb-16 md:pb-24">
       <div className="container-page">
@@ -35,19 +39,34 @@ export function CtaBand({
             </h2>
             <p className="mt-4 text-lg text-brand-50">{body}</p>
             <div className="mt-8 flex flex-wrap justify-center gap-3">
-              <ButtonLink magnetic href={bookHref} variant="light" size="lg">
-                {bookLabel}
-              </ButtonLink>
-              <ButtonLink
-                magnetic
-                href={whatsappHref}
-                variant="outline-light"
-                className="[&>svg]:text-[#25d366]"
-                size="lg"
-                icon={<BrandIcon kind="whatsapp" className="size-5" />}
-              >
-                {whatsappLabel}
-              </ButtonLink>
+              {book ? (
+                <ButtonLink magnetic href={book.href} variant="light" size="lg">
+                  {book.label}
+                </ButtonLink>
+              ) : null}
+              {whatsapp ? (
+                <ButtonLink
+                  magnetic
+                  href={whatsapp}
+                  variant="outline-light"
+                  className="[&>svg]:text-[#25d366]"
+                  size="lg"
+                  icon={<BrandIcon kind="whatsapp" className="size-5" />}
+                >
+                  {dict.actions.chatOnWhatsapp}
+                </ButtonLink>
+              ) : null}
+              {call ? (
+                <ButtonLink
+                  magnetic
+                  href={call}
+                  variant="outline-light"
+                  size="lg"
+                  icon={<Phone aria-hidden className="size-5" />}
+                >
+                  {dict.actions.call}
+                </ButtonLink>
+              ) : null}
             </div>
           </div>
         </div>

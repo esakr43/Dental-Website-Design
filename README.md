@@ -5,10 +5,19 @@ The full plan (scope, design, dashboard, phases) lives in the shared planning do
 
 ## Status
 
-**Phase 1 – foundation and dashboard.** The site and its dashboard (Payload CMS) run as one Next.js
-app on PostgreSQL. Every text, photo, service, FAQ, opening hour and WhatsApp number on the homepage
-and service pages comes from the dashboard; saving there updates the affected pages on their next
-visit. Pages planned for later phases (about, booking, gallery…) still return the 404 page.
+**One page per language** (`/ar`, `/en`) holding the whole site, managed from a dashboard (Payload CMS)
+in the same Next.js app on PostgreSQL. Every text, photo, service, FAQ, opening hour and phone number
+comes from the dashboard; saving there updates the page on its next visit.
+
+- Sections: 3D orthodontic hero, highlights, services (each opens a "learn more" panel in the page),
+  the doctor, why us, before/after and reviews (hidden until the first real one is published), FAQs,
+  booking form (when switched on), visit us with the map, call to action.
+- Booking channels are switches in Settings > Booking: WhatsApp buttons, call buttons and phone
+  numbers, and the booking form. Form requests land in Booking requests and are emailed to the doctor.
+- Visitor statistics in the dashboard (/admin/analytics): visitors and visits today, last 7 days, this
+  month, this year and all time, WhatsApp and call clicks, sources, devices and languages. Anonymous:
+  a random id in the browser, no cookies, no outside services; bots and the signed-in doctor are not
+  counted.
 
 ## Stack
 
@@ -29,7 +38,7 @@ visit. Pages planned for later phases (about, booking, gallery…) still return 
 - Gold cursor, magnetic buttons and word-by-word heading reveals (GSAP SplitText), desktop only and
   off with reduced motion
 - Official GSAP agent skills live in `.claude/skills` (MIT, from greensock/gsap-skills)
-- Planned: Resend (booking emails) and Cloudflare Turnstile in Phase 3
+- Booking emails through Gmail (an app password) or any SMTP server (`SMTP_*` in `.env.example`)
 
 ## Getting started
 
@@ -64,22 +73,22 @@ change a collection, run `pnpm generate:types` and `pnpm db:migration <name>`, t
 
 ## Dashboard
 
-| Section (Arabic name)          | Controls                                                                  |
-| ------------------------------ | ------------------------------------------------------------------------- |
-| طلبات الحجز (Booking requests) | Requests from the site and manual WhatsApp/phone entries, status, notes   |
-| الخدمات (Services)             | Name, category, summary, photo, page text, steps, quick facts, SEO, order |
-| فئات الخدمات (Categories)      | The six groups, icon, main specialty, order                               |
-| قبل وبعد (Before & after)      | Photo pairs per service; patient consent is required to save              |
-| آراء المرضى (Reviews)          | Written or video reviews; consent required                                |
-| الأسئلة الشائعة (FAQs)         | Per service or on the homepage                                            |
-| مكتبة الصور والفيديو (Media)   | Photos up to 10 MB, videos up to 100 MB, alt text in both languages       |
-| الصفحة الرئيسية (Homepage)     | Every homepage text, the scroll-story stages, highlights                  |
-| عن الدكتور (About the doctor)  | Name, title, photo, bio, credentials                                      |
-| إعدادات العيادة (Settings)     | Phones, WhatsApp, emails, address, map, hours, holidays, social, Google   |
-| سياسة الخصوصية (Privacy)       | Policy text and how long booking requests are kept                        |
+| Section (Arabic name)          | Controls                                                                   |
+| ------------------------------ | -------------------------------------------------------------------------- |
+| طلبات الحجز (Booking requests) | Form requests and manual entries, status, notes, WhatsApp confirm/remind   |
+| الخدمات (Services)             | Name, category, summary, photo, "learn more" text, steps, facts, order     |
+| فئات الخدمات (Categories)      | The six groups, icon, main specialty, order                                |
+| قبل وبعد (Before & after)      | Photo pairs; consent required; section appears with the first one          |
+| آراء المرضى (Reviews)          | Written or video reviews; consent required; section appears with the first |
+| الأسئلة الشائعة (FAQs)         | General ones in the FAQ section, service ones in its "learn more" panel    |
+| مكتبة الصور والفيديو (Media)   | Photos up to 10 MB, videos up to 100 MB, alt text in both languages        |
+| الصفحة الرئيسية (Homepage)     | Every section's text, the scroll-story stages, highlights                  |
+| عن الدكتور (About the doctor)  | Name, title, photo, bio, credentials                                       |
+| إعدادات العيادة (Settings)     | Booking switches, phones, WhatsApp, address, map pin, hours, Google        |
+| إحصائيات الزوار (Statistics)   | Visitors, visits and contact clicks per period, sources, devices           |
+| سياسة الخصوصية (Privacy)       | Policy text and how long booking requests are kept                         |
 
-Content shows on the site only when published and not hidden. Until real before/after cases and
-reviews are published, the homepage shows clearly marked placeholders. The account locks for 15
+Content shows on the site only when published and not hidden. The account locks for 15
 minutes after 5 failed sign-ins, passwords need at least 10 characters, and the REST API exposes only
 published content to visitors (GraphQL is off).
 
@@ -129,6 +138,6 @@ compose.yaml, Dockerfile     The self-hosted stack
 ## Content rules
 
 - Draft copy needs the doctor's medical review before launch.
-- Before/after photos and reviews stay as clearly marked placeholders until real ones, with patient
-  consent, are added from the dashboard. Nothing fabricated ships as real content.
-- Prices are never shown; each service links to a pre-filled WhatsApp price question.
+- Before/after photos and reviews appear only once real ones, with patient consent, are published from
+  the dashboard. Nothing fabricated ships as real content.
+- Prices are never shown; each service panel links to a pre-filled WhatsApp price question.

@@ -1,6 +1,6 @@
 import type { CollectionConfig } from "payload";
 import { authenticated, publishedOrAuthenticated } from "../access";
-import { groups, hiddenField, seoGroup, slugField, t } from "../fields/shared";
+import { groups, hiddenField, slugField, t } from "../fields/shared";
 import { contentTags, revalidateCollection } from "../hooks/revalidate";
 
 export const Services: CollectionConfig = {
@@ -13,8 +13,8 @@ export const Services: CollectionConfig = {
     defaultColumns: ["name", "category", "_status", "updatedAt"],
     listSearchableFields: ["name", "slug"],
     description: t(
-      "كل خدمة ليها صفحة في الموقع. اسحب الصفوف عشان تغيّر الترتيب.",
-      "Each service has its own page. Drag rows to change the order.",
+      "الخدمات اللي بتظهر في قسم الخدمات. اسحب الصفوف عشان تغيّر الترتيب.",
+      "Services shown in the services section. Drag rows to change the order.",
     ),
   },
   access: {
@@ -47,10 +47,7 @@ export const Services: CollectionConfig = {
               localized: true,
               label: t("ملخص في سطر", "One-line summary"),
               admin: {
-                description: t(
-                  "بيظهر في كروت الخدمات وتحت اسم الخدمة في صفحتها.",
-                  "Shown on service cards and under the page title.",
-                ),
+                description: t("بيظهر على كارت الخدمة في الموقع.", "Shown on the service card."),
               },
             },
             {
@@ -63,10 +60,10 @@ export const Services: CollectionConfig = {
           ],
         },
         {
-          label: t("صفحة الخدمة", "Service page"),
+          label: t("اعرف أكتر", "Learn more"),
           description: t(
-            "لو الجزء ده فاضي، صفحة الخدمة بتعرض الملخص بس لحد ما يتكتب.",
-            "While this tab is empty the page shows the summary only.",
+            "بيظهر لما الزائر يدوس «اعرف أكتر» على كارت الخدمة. لو فاضي، الزرار مش بيظهر.",
+            "Shown when a visitor opens Learn more on the service card. Hidden while empty.",
           ),
           fields: [
             {
@@ -136,7 +133,6 @@ export const Services: CollectionConfig = {
             },
           ],
         },
-        { label: t("جوجل", "Search"), fields: [seoGroup()] },
       ],
     },
     slugField(),

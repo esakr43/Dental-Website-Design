@@ -5,6 +5,7 @@ import type { Dictionary } from "@/i18n/dictionaries/ar";
 import type { ClinicSettings, HomeContent } from "@/lib/data/types";
 import { BrandIcon } from "@/components/icons/brand-icon";
 import { ButtonLink } from "@/components/ui/button";
+import { generalWhatsapp, primaryBooking } from "@/lib/booking";
 import { HeroStoryRuntime } from "./hero-story-runtime";
 
 const delay = (ms: number) => ({ "--hero-delay": `${ms}ms` }) as CSSProperties;
@@ -20,15 +21,13 @@ export function Hero({
   content,
   settings,
   dict,
-  bookHref,
-  whatsappHref,
 }: {
   content: HomeContent["hero"];
   settings: ClinicSettings;
   dict: Dictionary;
-  bookHref: string;
-  whatsappHref: string;
 }) {
+  const book = primaryBooking(settings, dict);
+  const whatsapp = book?.kind !== "whatsapp" ? generalWhatsapp(settings) : null;
   return (
     <section data-hero-story className="hero-story relative" aria-labelledby="hero-title">
       <div className="hero-stage sticky top-0 flex h-svh min-h-[40rem] flex-col overflow-hidden">
@@ -90,18 +89,22 @@ export function Hero({
             </div>
 
             <div className="hero-in mt-7 hidden flex-wrap gap-3 sm:flex" style={delay(360)}>
-              <ButtonLink href={bookHref} size="lg" magnetic>
-                {dict.actions.bookVisit}
-              </ButtonLink>
-              <ButtonLink
-                href={whatsappHref}
-                magnetic
-                variant="whatsapp"
-                size="lg"
-                icon={<BrandIcon kind="whatsapp" className="size-5" />}
-              >
-                {dict.actions.chatOnWhatsapp}
-              </ButtonLink>
+              {book ? (
+                <ButtonLink href={book.href} size="lg" magnetic>
+                  {book.label}
+                </ButtonLink>
+              ) : null}
+              {whatsapp ? (
+                <ButtonLink
+                  href={whatsapp}
+                  magnetic
+                  variant="whatsapp"
+                  size="lg"
+                  icon={<BrandIcon kind="whatsapp" className="size-5" />}
+                >
+                  {dict.actions.chatOnWhatsapp}
+                </ButtonLink>
+              ) : null}
             </div>
 
             <div aria-hidden className="hero-progress mt-7 h-[3px] w-40 overflow-hidden rounded-full bg-brand-100">

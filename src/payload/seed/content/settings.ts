@@ -31,6 +31,7 @@ const shared = {
   ],
   // Unknown until the doctor enters it; the UI hides rating badges while this is null.
   googleReviews: null,
+  booking: { whatsapp: true, call: true, form: false },
 } satisfies Omit<
   ClinicSettings,
   "doctorName" | "doctorTitle" | "address" | "area" | "doctorPhoto" | "whatsappMessages"

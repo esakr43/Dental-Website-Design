@@ -30,6 +30,54 @@ export const Settings: GlobalConfig = {
       type: "tabs",
       tabs: [
         {
+          label: t("الحجز", "Booking"),
+          description: t(
+            "اختار الزوار يحجزوا إزاي. أي زرار تقفله بيختفي من الموقع كله.",
+            "Choose how visitors book. Anything switched off disappears from the whole site.",
+          ),
+          fields: [
+            {
+              name: "booking",
+              type: "group",
+              label: false,
+              fields: [
+                {
+                  name: "whatsappEnabled",
+                  type: "checkbox",
+                  defaultValue: true,
+                  label: t("زرار الواتساب ظاهر", "Show WhatsApp buttons"),
+                },
+                {
+                  name: "callEnabled",
+                  type: "checkbox",
+                  defaultValue: true,
+                  label: t("زرار الاتصال وأرقام التليفون ظاهرين", "Show call buttons and phone numbers"),
+                },
+                {
+                  name: "formEnabled",
+                  type: "checkbox",
+                  defaultValue: false,
+                  label: t("فورم الحجز على الموقع", "Booking form on the site"),
+                  admin: {
+                    description: t(
+                      "لما يكون شغال، أي طلب بيوصل في «طلبات الحجز» وبيتبعتلك إيميل.",
+                      "When on, every request arrives in Booking requests and is emailed to you.",
+                    ),
+                  },
+                },
+                {
+                  name: "notifyEmail",
+                  type: "email",
+                  label: t("الإيميل اللي بتوصله الطلبات", "Email for new requests"),
+                  admin: {
+                    condition: (_: unknown, sibling: { formEnabled?: boolean }) => Boolean(sibling?.formEnabled),
+                  },
+                },
+              ],
+            },
+          ],
+        },
+        {
           label: t("التواصل", "Contact"),
           fields: [
             {

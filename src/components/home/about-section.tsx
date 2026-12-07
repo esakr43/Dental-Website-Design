@@ -1,24 +1,13 @@
 import { BadgeCheck } from "lucide-react";
 import Image from "next/image";
-import type { Dictionary } from "@/i18n/dictionaries/ar";
 import type { ClinicSettings, HomeContent } from "@/lib/data/types";
-import { ButtonLink } from "@/components/ui/button";
 import { Section } from "@/components/ui/section";
 import { reveal } from "@/lib/reveal";
+import { sectionIds } from "@/lib/booking";
 
-export function AboutSection({
-  content,
-  settings,
-  dict,
-  aboutHref,
-}: {
-  content: HomeContent["about"];
-  settings: ClinicSettings;
-  dict: Dictionary;
-  aboutHref: string;
-}) {
+export function AboutSection({ content, settings }: { content: HomeContent["about"]; settings: ClinicSettings }) {
   return (
-    <Section tone="tint" labelledBy="about-title">
+    <Section id={sectionIds.doctor} tone="tint" labelledBy="about-title">
       <div className="grid items-center gap-12 lg:grid-cols-[0.85fr_1.15fr] lg:gap-16">
         <div {...reveal(0, "zoom")} className="relative mx-auto w-full max-w-sm lg:max-w-none">
           <div
@@ -58,9 +47,6 @@ export function AboutSection({
               </li>
             ))}
           </ul>
-          <ButtonLink href={aboutHref} variant="secondary" className="mt-8">
-            {dict.actions.aboutDoctor}
-          </ButtonLink>
         </div>
       </div>
     </Section>

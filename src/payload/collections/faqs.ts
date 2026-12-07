@@ -10,10 +10,10 @@ export const Faqs: CollectionConfig = {
   admin: {
     useAsTitle: "question",
     group: groups.content,
-    defaultColumns: ["question", "service", "showOnHome", "_status"],
+    defaultColumns: ["question", "service", "_status"],
     description: t(
-      "اختار خدمة عشان السؤال يظهر في صفحتها، أو علّم «في الرئيسية» عشان يظهر في الصفحة الرئيسية.",
-      "Pick a service to show the question on its page, or tick Homepage to show it there.",
+      "من غير خدمة: السؤال بيظهر في قسم الأسئلة الشائعة. ولو اخترت خدمة: بيظهر في «اعرف أكتر» بتاعها.",
+      "Without a service the question shows in the FAQ section; with one, in that service's Learn more.",
     ),
   },
   access: {
@@ -32,13 +32,6 @@ export const Faqs: CollectionConfig = {
       type: "relationship",
       relationTo: "services",
       label: t("الخدمة المرتبطة", "Related service"),
-      admin: { position: "sidebar" },
-    },
-    {
-      name: "showOnHome",
-      type: "checkbox",
-      defaultValue: false,
-      label: t("يظهر في الرئيسية", "Show on the homepage"),
       admin: { position: "sidebar" },
     },
     hiddenField(),

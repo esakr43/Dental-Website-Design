@@ -1,36 +1,30 @@
 "use client";
 
 import { Menu, X } from "lucide-react";
-import Link from "next/link";
 import { useEffect, useId, useState } from "react";
 import { createPortal } from "react-dom";
 import type { Locale } from "@/i18n/config";
-import type { CategoryIcon as CategoryIconName } from "@/lib/data/types";
-import { CategoryIcon } from "@/components/icons/category-icon";
 import { buttonClasses } from "@/components/ui/button";
 import { LanguageSwitcher } from "./language-switcher";
 
 export type MobileNavLink = { href: string; label: string };
 
+/** Phone/tablet menu: the page's sections, the main booking action and the language switch. */
 export function MobileNav({
   links,
-  categories,
   labels,
   bookHref,
   switchTo,
 }: {
-  locale: Locale;
   links: MobileNavLink[];
-  categories: (MobileNavLink & { icon: CategoryIconName })[];
   labels: {
     open: string;
     close: string;
     book: string;
-    services: string;
     switchLanguage: string;
     switchLanguageLabel: string;
   };
-  bookHref: string;
+  bookHref: string | null;
   switchTo: Locale;
 }) {
   const [open, setOpen] = useState(false);
@@ -76,39 +70,23 @@ export function MobileNav({
                 <ul className="flex flex-col">
                   {links.map((link) => (
                     <li key={link.href} className="border-b border-line">
-                      <Link
+                      <a
                         href={link.href}
                         onClick={close}
                         className="flex h-14 items-center text-lg font-semibold text-ink"
                       >
                         {link.label}
-                      </Link>
+                      </a>
                     </li>
                   ))}
                 </ul>
 
-                <div>
-                  <p className="mb-3 text-sm font-semibold text-muted">{labels.services}</p>
-                  <ul className="grid grid-cols-2 gap-2">
-                    {categories.map((category) => (
-                      <li key={category.href}>
-                        <Link
-                          href={category.href}
-                          onClick={close}
-                          className="flex h-full items-center gap-2.5 rounded-xl border border-line p-3 text-[0.95rem] font-medium text-ink"
-                        >
-                          <CategoryIcon name={category.icon} className="size-5 shrink-0 text-brand-600" />
-                          {category.label}
-                        </Link>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-
                 <div className="flex flex-col gap-3">
-                  <Link href={bookHref} onClick={close} className={buttonClasses("primary", "lg", "w-full")}>
-                    {labels.book}
-                  </Link>
+                  {bookHref ? (
+                    <a href={bookHref} onClick={close} className={buttonClasses("primary", "lg", "w-full")}>
+                      {labels.book}
+                    </a>
+                  ) : null}
                   <LanguageSwitcher
                     target={switchTo}
                     label={labels.switchLanguage}

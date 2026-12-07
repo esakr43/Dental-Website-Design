@@ -1,12 +1,14 @@
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { postgresAdapter } from "@payloadcms/db-postgres";
+import { nodemailerAdapter } from "@payloadcms/email-nodemailer";
 import { lexicalEditor } from "@payloadcms/richtext-lexical";
 import { s3Storage } from "@payloadcms/storage-s3";
 import { ar } from "@payloadcms/translations/languages/ar";
 import { en } from "@payloadcms/translations/languages/en";
 import { buildConfig } from "payload";
 import sharp from "sharp";
+import { AnalyticsEvents, collectAnalytics } from "./payload/analytics/events";
 import { Bookings } from "./payload/collections/bookings";
 import { Cases } from "./payload/collections/cases";
 import { Categories } from "./payload/collections/categories";
@@ -41,6 +43,31 @@ const r2 = {
 };
 const useR2 = Boolean(r2.bucket && r2.endpoint && r2.accessKeyId && r2.secretAccessKey);
 
+/**
+ * Booking emails go out through the clinic's Gmail (an app password) or any SMTP server.
+ * Without these variables nothing is sent; emails are only written to the server log.
+ */
+const smtp = {
+  host: process.env.SMTP_HOST,
+  port: Number(process.env.SMTP_PORT ?? 465),
+  user: process.env.SMTP_USER,
+  pass: process.env.SMTP_PASS,
+};
+const email =
+  smtp.host && smtp.user && smtp.pass
+    ? nodemailerAdapter({
+        defaultFromAddress: process.env.SMTP_FROM || smtp.user,
+        defaultFromName: "Gemstones Dentistry",
+        skipVerify: true,
+        transportOptions: {
+          host: smtp.host,
+          port: smtp.port,
+          secure: smtp.port === 465,
+          auth: { user: smtp.user, pass: smtp.pass },
+        },
+      })
+    : undefined;
+
 export default buildConfig({
   secret: process.env.PAYLOAD_SECRET ?? "",
   admin: {
@@ -54,6 +81,14 @@ export default buildConfig({
     avatar: "default",
     components: {
       beforeDashboard: ["/payload/components/dashboard-welcome#DashboardWelcome"],
+      beforeNavLinks: ["/payload/components/analytics-nav-link#AnalyticsNavLink"],
+      views: {
+        analytics: {
+          Component: "/payload/components/analytics-view#AnalyticsView",
+          path: "/analytics",
+          meta: { title: "إحصائيات الزوار" },
+        },
+      },
       graphics: {
         Logo: "/payload/components/admin-brand#AdminLogo",
         Icon: "/payload/components/admin-brand#AdminIcon",
@@ -74,9 +109,13 @@ export default buildConfig({
     defaultLocale: "ar",
     fallback: true,
   },
-  collections: [Bookings, Services, Categories, Cases, Testimonials, Faqs, Media, Users].map(withoutApiTab),
+  collections: [Bookings, Services, Categories, Cases, Testimonials, Faqs, Media, Users, AnalyticsEvents].map(
+    withoutApiTab,
+  ),
+  endpoints: [{ path: "/analytics/collect", method: "post", handler: collectAnalytics }],
   globals: [Home, Doctor, Settings, Privacy].map(withoutApiTab),
   editor: lexicalEditor(),
+  email,
   db: postgresAdapter({
     pool: { connectionString: process.env.DATABASE_URL },
     // Schema changes always go through migrations (src/migrations), in development too,

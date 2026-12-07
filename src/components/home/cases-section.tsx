@@ -1,9 +1,9 @@
 import type { Dictionary } from "@/i18n/dictionaries/ar";
 import type { CaseStudy, SectionHeading as Heading } from "@/lib/data/types";
-import { ArrowLink } from "@/components/ui/arrow-link";
 import { BeforeAfter } from "@/components/ui/before-after";
 import { Section, SectionHeading } from "@/components/ui/section";
 import { reveal } from "@/lib/reveal";
+import { sectionIds } from "@/lib/booking";
 
 export function CaseGrid({ cases, dict, dir }: { cases: CaseStudy[]; dict: Dictionary; dir: "rtl" | "ltr" }) {
   return (
@@ -40,23 +40,17 @@ export function CasesSection({
   cases,
   dict,
   dir,
-  galleryHref,
 }: {
   content: Heading;
   cases: CaseStudy[];
   dict: Dictionary;
   dir: "rtl" | "ltr";
-  galleryHref: string;
 }) {
+  // Hidden until the doctor publishes the first real case.
+  if (cases.length === 0) return null;
   return (
-    <Section labelledBy="cases-title">
-      <SectionHeading
-        id="cases-title"
-        eyebrow={content.eyebrow}
-        title={content.title}
-        subtitle={content.subtitle}
-        action={<ArrowLink href={galleryHref}>{dict.actions.allCases}</ArrowLink>}
-      />
+    <Section id={sectionIds.cases} labelledBy="cases-title">
+      <SectionHeading id="cases-title" eyebrow={content.eyebrow} title={content.title} subtitle={content.subtitle} />
       <CaseGrid cases={cases} dict={dict} dir={dir} />
     </Section>
   );

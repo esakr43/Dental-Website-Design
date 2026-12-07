@@ -7,6 +7,7 @@ import { en as enDict } from "@/i18n/dictionaries/en";
 import { home, homeFaqs } from "./content/home";
 import { serviceDetails } from "./content/service-details";
 import { categories, services } from "./content/services";
+import { privacyRichText } from "./content/privacy";
 import { doctorMessages, settings } from "./content/settings";
 
 type Slot = NonNullable<NonNullable<Setting["hours"]>[number]["opens"]>;
@@ -75,6 +76,12 @@ export async function seed(payload: Payload): Promise<boolean> {
           area: s.area,
           mapUrl: s.mapUrl,
           mapLocation: "3W8M+QC2",
+          booking: {
+            whatsappEnabled: true,
+            callEnabled: true,
+            formEnabled: false,
+            notifyEmail: s.emails[0],
+          },
           hours: s.hours.map((h) =>
             h.closed
               ? { day: String(h.day) as Day, closed: true }
@@ -136,7 +143,11 @@ export async function seed(payload: Payload): Promise<boolean> {
         locale,
         context,
         req,
-        data: { title: locale === "ar" ? "سياسة الخصوصية" : "Privacy policy", _status: "published" },
+        data: {
+          title: locale === "ar" ? "سياسة الخصوصية" : "Privacy policy",
+          content: privacyRichText(locale) as never,
+          _status: "published",
+        },
       });
     }
 
@@ -209,18 +220,14 @@ export async function seed(payload: Payload): Promise<boolean> {
       serviceIds.set(service.slug, created.id);
     }
 
-    // FAQs: the service's own questions, then the homepage ones. Arabic and English lists match.
-    const faqGroups: {
-      service?: string;
-      showOnHome: boolean;
-      items: Record<Locale, { question: string; answer: string }[]>;
-    }[] = [
+    // FAQs: each service's own questions (its "learn more" panel), then the general ones for the
+    // FAQ section. Arabic and English lists match.
+    const faqGroups: { service?: string; items: Record<Locale, { question: string; answer: string }[]> }[] = [
       ...Object.entries(serviceDetails).map(([slug, detail]) => ({
         service: slug,
-        showOnHome: false,
         items: { ar: detail.ar.faqs, en: detail.en.faqs },
       })),
-      { showOnHome: true, items: homeFaqs },
+      { items: homeFaqs },
     ];
     for (const group of faqGroups) {
       for (const [index, faq] of group.items.ar.entries()) {
@@ -232,7 +239,6 @@ export async function seed(payload: Payload): Promise<boolean> {
           data: {
             ...faq,
             service: group.service ? serviceIds.get(group.service) : undefined,
-            showOnHome: group.showOnHome,
             hidden: false,
             _status: "published",
           },

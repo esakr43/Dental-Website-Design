@@ -10,10 +10,10 @@ export const Testimonials: CollectionConfig = {
   admin: {
     useAsTitle: "name",
     group: groups.content,
-    defaultColumns: ["name", "rating", "source", "showOnHome", "_status"],
+    defaultColumns: ["name", "rating", "source", "_status"],
     description: t(
-      "الآراء المكتوبة والفيديو. اكتب الاسم الأول أو الحروف الأولى بس.",
-      "Written and video reviews. Use a first name or initials only.",
+      "الآراء المكتوبة والفيديو. اكتب الاسم الأول أو الحروف الأولى بس. القسم بيظهر في الموقع أول ما تنشر أول رأي.",
+      "Written and video reviews, first name or initials only. The section appears once the first review is published.",
     ),
   },
   access: {
@@ -78,13 +78,6 @@ export const Testimonials: CollectionConfig = {
       ],
     },
     consentField(t("المريض موافق على نشر رأيه", "Patient agreed to publish this review")),
-    {
-      name: "showOnHome",
-      type: "checkbox",
-      defaultValue: false,
-      label: t("يظهر في الرئيسية", "Show on the homepage"),
-      admin: { position: "sidebar" },
-    },
     hiddenField(),
   ],
 };

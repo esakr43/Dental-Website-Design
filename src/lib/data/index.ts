@@ -19,7 +19,6 @@ import type {
   Testimonial as TestimonialDoc,
 } from "@/payload-types";
 import { contentTags } from "@/payload/hooks/revalidate";
-import { featuredCases as placeholderCases, featuredTestimonials as placeholderTestimonials } from "./placeholders";
 import type {
   CaseStudy,
   ClinicSettings,
@@ -28,8 +27,9 @@ import type {
   HomeContent,
   ImageAsset,
   OpeningHours,
+  PrivacyPolicy,
   ServiceCategory,
-  ServiceDetail,
+  ServiceDetails,
   ServiceSummary,
   Testimonial,
 } from "./types";
@@ -59,8 +59,23 @@ function toImage(media: number | Media | null | undefined): ImageAsset | null {
 const relationId = (value: number | { id: number } | null | undefined) =>
   typeof value === "object" && value ? value.id : (value ?? null);
 
-function toSummary(service: ServiceDoc, categorySlug: string): ServiceSummary {
-  return { slug: service.slug, categorySlug, name: service.name, summary: service.summary };
+function toDetails(service: ServiceDoc, faqs: Faq[]): ServiceDetails | null {
+  const details: ServiceDetails = {
+    intro: splitParagraphs(service.intro),
+    suitableFor: (service.suitableFor ?? []).map((item) => item.text),
+    steps: (service.steps ?? []).map(({ title, body }) => ({ title, body })),
+    facts: (service.facts ?? []).map(({ label, value }) => ({ label, value })),
+    faqs,
+    image: toImage(service.image),
+  };
+  const empty =
+    !details.intro.length &&
+    !details.suitableFor.length &&
+    !details.steps.length &&
+    !details.facts.length &&
+    !details.faqs.length &&
+    !details.image;
+  return empty ? null : details;
 }
 
 // ---------------------------------------------------------------- settings and pages
@@ -103,6 +118,12 @@ export async function getClinicSettings(locale: Locale): Promise<ClinicSettings>
     doctorPhoto: toImage(doctor.photo) ?? fallbackDoctorPhoto(doctor.name),
     whatsappMessages: { general: s.whatsappMessages.general, price: s.whatsappMessages.price },
     siteDescription: s.seo?.description ?? undefined,
+    // Missing values (older rows) keep the defaults: WhatsApp and calls on, form off.
+    booking: {
+      whatsapp: s.booking?.whatsappEnabled !== false,
+      call: s.booking?.callEnabled !== false,
+      form: s.booking?.formEnabled === true,
+    },
   };
 }
 
@@ -173,115 +194,49 @@ export async function getHomeContent(locale: Locale): Promise<HomeContent> {
 
 // ---------------------------------------------------------------- services
 
-async function loadCatalogue(locale: Locale) {
-  const p = await payload();
-  const [categories, services] = await Promise.all([
-    p.find({ collection: "categories", locale, depth: 0, limit: 100, sort: "_order", pagination: false }),
-    p.find({
-      collection: "services",
-      locale,
-      depth: 0,
-      limit: 500,
-      sort: "_order",
-      pagination: false,
-      where: visible,
-    }),
-  ]);
-  const slugById = new Map(categories.docs.map((c) => [c.id, c.slug]));
-  return { categories: categories.docs, services: services.docs, slugById };
-}
-
+/** Categories in display order, each with its visible services and their "learn more" details. */
 export async function getServiceCategories(locale: Locale): Promise<ServiceCategory[]> {
   "use cache";
   cacheLife("max");
-  cacheTag(contentTags.catalogue);
-
-  const { categories, services, slugById } = await loadCatalogue(locale);
-  return categories.map((category: CategoryDoc) => ({
-    slug: category.slug,
-    name: category.name,
-    description: category.description ?? "",
-    icon: category.icon,
-    isPrimary: Boolean(category.isPrimary),
-    services: services
-      .filter((service) => relationId(service.category) === category.id)
-      .map((service) => toSummary(service, slugById.get(category.id) ?? category.slug)),
-  }));
-}
-
-export async function getServiceParams(): Promise<{ category: string; service: string }[]> {
-  "use cache";
-  cacheLife("max");
-  cacheTag(contentTags.catalogue);
-
-  const { services, slugById } = await loadCatalogue("ar");
-  return services.flatMap((service) => {
-    const category = slugById.get(relationId(service.category) ?? -1);
-    return category ? [{ category, service: service.slug }] : [];
-  });
-}
-
-export async function getService(
-  locale: Locale,
-  categorySlug: string,
-  serviceSlug: string,
-): Promise<ServiceDetail | null> {
-  "use cache";
-  cacheLife("max");
-  cacheTag(contentTags.catalogue, contentTags.faqs, contentTags.cases);
+  cacheTag(contentTags.catalogue, contentTags.faqs);
 
   const p = await payload();
-  const found = await p.find({
-    collection: "services",
-    locale,
-    depth: 1,
-    limit: 1,
-    where: where({ slug: { equals: serviceSlug } }),
-  });
-  const service = found.docs[0];
-  const category = service && typeof service.category === "object" ? service.category : null;
-  if (!service || !category || category.slug !== categorySlug) return null;
-
-  const [faqs, cases, siblings] = await Promise.all([
+  const [categories, services, faqs] = await Promise.all([
+    p.find({ collection: "categories", locale, depth: 0, limit: 100, sort: "_order", pagination: false }),
+    p.find({ collection: "services", locale, depth: 1, sort: "_order", pagination: false, where: visible }),
     p.find({
       collection: "faqs",
       locale,
       depth: 0,
       sort: "_order",
       pagination: false,
-      where: where({ service: { equals: service.id } }),
-    }),
-    p.find({
-      collection: "cases",
-      locale,
-      depth: 1,
-      sort: "_order",
-      pagination: false,
-      where: where({ service: { equals: service.id } }),
-    }),
-    p.find({
-      collection: "services",
-      locale,
-      depth: 0,
-      sort: "_order",
-      pagination: false,
-      where: where({ category: { equals: category.id } }, { id: { not_equals: service.id } }),
+      where: where({ service: { exists: true } }),
     }),
   ]);
 
-  return {
-    ...toSummary(service, category.slug),
-    categoryName: category.name,
-    intro: splitParagraphs(service.intro),
-    suitableFor: (service.suitableFor ?? []).map((item) => item.text),
-    steps: (service.steps ?? []).map(({ title, body }) => ({ title, body })),
-    facts: (service.facts ?? []).map(({ label, value }) => ({ label, value })),
-    faqs: faqs.docs.map(toFaq),
-    related: siblings.docs.map((s) => toSummary(s, category.slug)),
-    cases: cases.docs.map((c) => toCase(c, service.name)),
-    image: toImage(service.image),
-    seo: { title: service.seo?.title ?? undefined, description: service.seo?.description ?? undefined },
-  };
+  const faqsByService = new Map<number, Faq[]>();
+  for (const faq of faqs.docs) {
+    const id = relationId(faq.service as number | { id: number } | null);
+    if (id === null) continue;
+    faqsByService.set(id, [...(faqsByService.get(id) ?? []), toFaq(faq)]);
+  }
+
+  return categories.docs.map((category: CategoryDoc) => ({
+    slug: category.slug,
+    name: category.name,
+    description: category.description ?? "",
+    icon: category.icon,
+    isPrimary: Boolean(category.isPrimary),
+    services: services.docs
+      .filter((service) => relationId(service.category as number | { id: number }) === category.id)
+      .map((service): ServiceSummary => ({
+        slug: service.slug,
+        categorySlug: category.slug,
+        name: service.name,
+        summary: service.summary,
+        details: toDetails(service, faqsByService.get(service.id) ?? []),
+      })),
+  }));
 }
 
 // ---------------------------------------------------------------- cases, reviews, FAQs
@@ -290,12 +245,12 @@ function toFaq(faq: FaqDoc): Faq {
   return { question: faq.question, answer: faq.answer };
 }
 
-function toCase(doc: CaseDoc, serviceName?: string): CaseStudy {
+function toCase(doc: CaseDoc): CaseStudy {
   const service = typeof doc.service === "object" ? doc.service : null;
   return {
     id: String(doc.id),
     title: doc.title,
-    serviceName: serviceName ?? service?.name ?? "",
+    serviceName: service?.name ?? "",
     before: toImage(doc.before),
     after: toImage(doc.after),
   };
@@ -303,11 +258,18 @@ function toCase(doc: CaseDoc, serviceName?: string): CaseStudy {
 
 function toTestimonial(doc: TestimonialDoc): Testimonial {
   const service = typeof doc.service === "object" ? doc.service : null;
-  return { id: String(doc.id), name: doc.name, quote: doc.quote, serviceName: service?.name };
+  return {
+    id: String(doc.id),
+    name: doc.name,
+    quote: doc.quote,
+    rating: doc.rating ?? undefined,
+    serviceName: service?.name,
+    videoUrl: doc.videoUrl ?? undefined,
+  };
 }
 
-/** Real cases chosen for the homepage; clearly marked placeholders until the first one exists. */
-export async function getFeaturedCases(locale: Locale): Promise<CaseStudy[]> {
+/** Published before/after cases; empty until the first one, which hides the section. */
+export async function getCases(locale: Locale): Promise<CaseStudy[]> {
   "use cache";
   cacheLife("max");
   cacheTag(contentTags.cases, contentTags.catalogue);
@@ -317,14 +279,15 @@ export async function getFeaturedCases(locale: Locale): Promise<CaseStudy[]> {
     collection: "cases",
     locale,
     depth: 1,
-    limit: 6,
+    limit: 12,
     sort: "_order",
-    where: where({ showOnHome: { equals: true } }),
+    where: visible,
   });
-  return docs.length > 0 ? docs.map((doc) => toCase(doc)) : placeholderCases[locale];
+  return docs.map(toCase);
 }
 
-export async function getFeaturedTestimonials(locale: Locale): Promise<Testimonial[]> {
+/** Published reviews; empty until the first one, which hides the section. */
+export async function getTestimonials(locale: Locale): Promise<Testimonial[]> {
   "use cache";
   cacheLife("max");
   cacheTag(contentTags.testimonials, contentTags.catalogue);
@@ -334,14 +297,15 @@ export async function getFeaturedTestimonials(locale: Locale): Promise<Testimoni
     collection: "testimonials",
     locale,
     depth: 1,
-    limit: 6,
+    limit: 12,
     sort: "_order",
-    where: where({ showOnHome: { equals: true } }),
+    where: visible,
   });
-  return docs.length > 0 ? docs.map(toTestimonial) : placeholderTestimonials[locale];
+  return docs.map(toTestimonial);
 }
 
-export async function getHomeFaqs(locale: Locale): Promise<Faq[]> {
+/** General questions (not tied to a service) for the FAQ section. */
+export async function getGeneralFaqs(locale: Locale): Promise<Faq[]> {
   "use cache";
   cacheLife("max");
   cacheTag(contentTags.faqs);
@@ -351,9 +315,19 @@ export async function getHomeFaqs(locale: Locale): Promise<Faq[]> {
     collection: "faqs",
     locale,
     depth: 0,
-    limit: 8,
+    limit: 30,
     sort: "_order",
-    where: where({ showOnHome: { equals: true } }),
+    where: where({ or: [{ service: { exists: false } }, { service: { equals: null } }] }),
   });
   return docs.map(toFaq);
+}
+
+export async function getPrivacyPolicy(locale: Locale): Promise<PrivacyPolicy> {
+  "use cache";
+  cacheLife("max");
+  cacheTag(contentTags.privacy);
+
+  const p = await payload();
+  const doc = await p.findGlobal({ slug: "privacy", locale, depth: 0 });
+  return { title: doc.title, content: doc.content ?? null, retentionMonths: doc.retentionMonths ?? 12 };
 }

@@ -486,3 +486,27 @@ html.has-cursor :is(input:not([type="range"]), textarea, select, [contenteditabl
   padding-block: 0.2em;
   margin-block: -0.2em;
 }
+
+/* Panels over the page ("learn more", privacy policy) */
+.info-dialog::backdrop {
+  background: rgb(23 19 15 / 0.5);
+  backdrop-filter: blur(3px);
+}
+html.dialog-open {
+  overflow: hidden;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .info-dialog[open] {
+    animation: dialog-in 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+}
+@keyframes dialog-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.98);
+  }
+}
+/* Native jumps to a section leave room for the sticky header. */
+main section[id] {
+  scroll-margin-top: 7.5rem;
+}

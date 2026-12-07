@@ -1,13 +1,15 @@
 import { Clock, Mail, MapPin, Phone } from "lucide-react";
-import Link from "next/link";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries/ar";
+import { sectionIds } from "@/lib/booking";
 import { formatPhone, telHref } from "@/lib/contact";
-import type { ClinicSettings, ServiceCategory } from "@/lib/data/types";
+import type { ClinicSettings, PrivacyPolicy, ServiceCategory } from "@/lib/data/types";
 import { formatDayRange, groupOpeningHours } from "@/lib/hours";
 import { routes } from "@/lib/routes";
 import { BrandIcon, hasBrandIcon } from "@/components/icons/brand-icon";
 import { Logo } from "./logo";
+import type { MobileNavLink } from "./mobile-nav";
+import { PrivacyDialog } from "./privacy-dialog";
 
 async function getCurrentYear() {
   "use cache";
@@ -20,21 +22,20 @@ export async function SiteFooter({
   settings,
   categories,
   tagline,
+  links,
+  privacy,
 }: {
   locale: Locale;
   dict: Dictionary;
   settings: ClinicSettings;
   categories: ServiceCategory[];
   tagline: string;
+  /** The same section anchors as the header. */
+  links: MobileNavLink[];
+  privacy: PrivacyPolicy;
 }) {
   const hours = groupOpeningHours(settings.hours, locale);
-  const quickLinks = [
-    { href: routes.about(locale), label: dict.nav.about },
-    { href: routes.gallery(locale), label: dict.nav.gallery },
-    { href: routes.reviews(locale), label: dict.nav.reviews },
-    { href: routes.faq(locale), label: dict.nav.faq },
-    { href: routes.book(locale), label: dict.actions.book },
-  ];
+  const quickLinks = links;
   const year = await getCurrentYear();
 
   return (
@@ -69,9 +70,12 @@ export async function SiteFooter({
           <ul className="space-y-2.5">
             {categories.map((category) => (
               <li key={category.slug}>
-                <Link href={routes.category(locale, category.slug)} className="transition-colors hover:text-gold-300">
+                <a
+                  href={category.isPrimary ? `#${sectionIds.services}` : `#category-${category.slug}`}
+                  className="transition-colors hover:text-gold-300"
+                >
                   {category.name}
-                </Link>
+                </a>
               </li>
             ))}
           </ul>
@@ -82,9 +86,9 @@ export async function SiteFooter({
           <ul className="space-y-2.5">
             {quickLinks.map((link) => (
               <li key={link.href}>
-                <Link href={link.href} className="transition-colors hover:text-gold-300">
+                <a href={link.href} className="transition-colors hover:text-gold-300">
                   {link.label}
-                </Link>
+                </a>
               </li>
             ))}
           </ul>
@@ -99,19 +103,21 @@ export async function SiteFooter({
                 {settings.address}
               </a>
             </li>
-            <li className="flex gap-3">
-              <Phone aria-hidden className="mt-0.5 size-[18px] shrink-0 text-gold-300" />
-              <span className="flex flex-col gap-1">
-                <a href={telHref(settings.phones.primary)} dir="ltr" className="text-start hover:text-white">
-                  {formatPhone(settings.phones.primary)}
-                </a>
-                {settings.phones.secondary ? (
-                  <a href={telHref(settings.phones.secondary)} dir="ltr" className="text-start hover:text-white">
-                    {formatPhone(settings.phones.secondary)}
+            {settings.booking.call ? (
+              <li className="flex gap-3">
+                <Phone aria-hidden className="mt-0.5 size-[18px] shrink-0 text-gold-300" />
+                <span className="flex flex-col gap-1">
+                  <a href={telHref(settings.phones.primary)} dir="ltr" className="text-start hover:text-white">
+                    {formatPhone(settings.phones.primary)}
                   </a>
-                ) : null}
-              </span>
-            </li>
+                  {settings.phones.secondary ? (
+                    <a href={telHref(settings.phones.secondary)} dir="ltr" className="text-start hover:text-white">
+                      {formatPhone(settings.phones.secondary)}
+                    </a>
+                  ) : null}
+                </span>
+              </li>
+            ) : null}
             <li className="flex gap-3">
               <Mail aria-hidden className="mt-0.5 size-[18px] shrink-0 text-gold-300" />
               <a href={`mailto:${settings.emails[0]}`} className="break-all hover:text-white">
@@ -137,9 +143,12 @@ export async function SiteFooter({
           <p>
             © {year} {settings.clinicName}. {dict.labels.rights}
           </p>
-          <Link href={routes.privacy(locale)} className="hover:text-white">
-            {dict.labels.privacy}
-          </Link>
+          <PrivacyDialog
+            policy={privacy}
+            dict={dict}
+            label={dict.labels.privacy}
+            className="text-start hover:text-white"
+          />
         </div>
       </div>
     </footer>

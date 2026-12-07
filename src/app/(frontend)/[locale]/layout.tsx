@@ -2,9 +2,17 @@ import type { Metadata, Viewport } from "next";
 import Script from "next/script";
 import { localeDirection, locales } from "@/i18n/config";
 import { getDictionary, getLocale } from "@/i18n/server";
-import { telHref, whatsappHref } from "@/lib/contact";
-import { getClinicSettings, getServiceCategories } from "@/lib/data";
-import { routes } from "@/lib/routes";
+import { generalWhatsapp, sectionIds } from "@/lib/booking";
+import { telHref } from "@/lib/contact";
+import {
+  getCases,
+  getClinicSettings,
+  getGeneralFaqs,
+  getPrivacyPolicy,
+  getServiceCategories,
+  getTestimonials,
+} from "@/lib/data";
+import { AnalyticsTracker } from "@/components/analytics/tracker";
 import { FloatingWhatsApp, MobileActionBar } from "@/components/layout/contact-shortcuts";
 import { Intro, introScript } from "@/components/layout/intro";
 import { SiteFooter } from "@/components/layout/site-footer";
@@ -49,12 +57,25 @@ export const viewport: Viewport = {
 
 export default async function LocaleLayout({ children }: LayoutProps<"/[locale]">) {
   const locale = await getLocale();
-  const [dict, settings, categories] = await Promise.all([
+  const [dict, settings, categories, cases, testimonials, faqs, privacy] = await Promise.all([
     getDictionary(),
     getClinicSettings(locale),
     getServiceCategories(locale),
+    getCases(locale),
+    getTestimonials(locale),
+    getGeneralFaqs(locale),
+    getPrivacyPolicy(locale),
   ]);
-  const generalWhatsapp = whatsappHref(settings.whatsapp, settings.whatsappMessages.general);
+  const whatsapp = generalWhatsapp(settings);
+  // Section anchors, only for the sections the page actually shows.
+  const links = [
+    { href: `#${sectionIds.services}`, label: dict.nav.services },
+    { href: `#${sectionIds.doctor}`, label: dict.nav.about },
+    cases.length > 0 ? { href: `#${sectionIds.cases}`, label: dict.nav.gallery } : null,
+    testimonials.length > 0 ? { href: `#${sectionIds.reviews}`, label: dict.nav.reviews } : null,
+    faqs.length > 0 ? { href: `#${sectionIds.faq}`, label: dict.nav.faq } : null,
+    { href: `#${sectionIds.visit}`, label: dict.nav.contact },
+  ].filter((link) => link !== null);
 
   return (
     <html
@@ -74,7 +95,7 @@ export default async function LocaleLayout({ children }: LayoutProps<"/[locale]"
           {dict.actions.skipToContent}
         </a>
         <Intro />
-        <SiteHeader locale={locale} dict={dict} settings={settings} categories={categories} />
+        <SiteHeader locale={locale} dict={dict} settings={settings} links={links} />
         <main id="main">{children}</main>
         <SiteFooter
           locale={locale}
@@ -82,14 +103,17 @@ export default async function LocaleLayout({ children }: LayoutProps<"/[locale]"
           settings={settings}
           categories={categories}
           tagline={settings.doctorTitle}
+          links={links}
+          privacy={privacy}
         />
         <Script src="/motion.js" strategy="afterInteractive" />
         <MotionRuntime />
-        <FloatingWhatsApp href={generalWhatsapp} label={dict.actions.chatOnWhatsapp} />
+        <AnalyticsTracker />
+        {whatsapp ? <FloatingWhatsApp href={whatsapp} label={dict.actions.chatOnWhatsapp} /> : null}
         <MobileActionBar
-          callHref={telHref(settings.phones.primary)}
-          whatsappHref={generalWhatsapp}
-          bookHref={routes.book(locale)}
+          callHref={settings.booking.call ? telHref(settings.phones.primary) : null}
+          whatsappHref={whatsapp}
+          bookHref={settings.booking.form ? `#${sectionIds.book}` : null}
           labels={{ call: dict.actions.call, whatsapp: dict.actions.whatsapp, book: dict.actions.book }}
         />
       </body>

@@ -25,8 +25,8 @@ export const Bookings: CollectionConfig = {
     defaultColumns: ["name", "phone", "service", "preferredDate", "status", "source", "createdAt"],
     listSearchableFields: ["name", "phone"],
     description: t(
-      "كل طلبات الحجز في مكان واحد. اللي بيكلّمك على الواتساب على طول، ضيفه بزرار «إنشاء جديد» عشان ما يضيعش.",
-      "Every booking request in one place. Add WhatsApp requests with Create New so none get lost.",
+      "الطلبات اللي جاية من فورم الحجز على الموقع (لو شغّلته من الإعدادات)، واللي بتضيفها بنفسك من الواتساب أو التليفون.",
+      "Requests from the site's booking form (when switched on in Settings) and ones you add from WhatsApp or phone.",
     ),
   },
   access: {
@@ -119,6 +119,21 @@ export const Bookings: CollectionConfig = {
         { value: "form", label: t("فورم الموقع", "Website form") },
         { value: "manual", label: t("يدوي (واتساب أو تليفون)", "Manual (WhatsApp or phone)") },
       ],
+    },
+    {
+      name: "whatsappActions",
+      type: "ui",
+      admin: {
+        position: "sidebar",
+        components: { Field: "/payload/components/booking-whatsapp#BookingWhatsapp" },
+      },
+    },
+    {
+      // Anonymous fingerprint used only to limit repeated requests from one device.
+      name: "clientHash",
+      type: "text",
+      index: true,
+      admin: { hidden: true },
     },
     {
       name: "consent",

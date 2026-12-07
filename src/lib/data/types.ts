@@ -38,6 +38,8 @@ export type ClinicSettings = {
   whatsappMessages: { general: string; price: string };
   /** Default search description; the interface dictionary supplies one when empty. */
   siteDescription?: string;
+  /** Which booking channels the doctor has switched on in Settings. */
+  booking: { whatsapp: boolean; call: boolean; form: boolean };
 };
 
 export type CategoryIcon = "orthodontics" | "cosmetic" | "general" | "implants" | "prosthetics" | "kids";
@@ -47,6 +49,17 @@ export type ServiceSummary = {
   categorySlug: string;
   name: string;
   summary: string;
+  /** Shown in the "learn more" panel; null until the doctor writes the service page text. */
+  details: ServiceDetails | null;
+};
+
+export type ServiceDetails = {
+  intro: string[];
+  suitableFor: string[];
+  steps: { title: string; body: string }[];
+  facts: { label: string; value: string }[];
+  faqs: Faq[];
+  image: ImageAsset | null;
 };
 
 export type ServiceCategory = {
@@ -60,20 +73,7 @@ export type ServiceCategory = {
 
 export type Faq = { question: string; answer: string };
 
-export type ServiceDetail = ServiceSummary & {
-  categoryName: string;
-  intro: string[];
-  suitableFor: string[];
-  steps: { title: string; body: string }[];
-  facts: { label: string; value: string }[];
-  faqs: Faq[];
-  related: ServiceSummary[];
-  cases: CaseStudy[];
-  image: ImageAsset | null;
-  seo: { title?: string; description?: string };
-};
-
-/** Before/after case. Images stay null until real photos (with patient consent) are uploaded. */
+/** Before/after case, published only with the patient's consent. */
 export type CaseStudy = {
   id: string;
   title: string;
@@ -86,9 +86,9 @@ export type Testimonial = {
   id: string;
   name: string;
   quote: string;
+  rating?: number;
   serviceName?: string;
-  /** Design-phase stand-in; never shipped as a real review. */
-  isPlaceholder?: boolean;
+  videoUrl?: string;
 };
 
 export type SectionHeading = { eyebrow: string; title: string; subtitle?: string };
@@ -119,3 +119,5 @@ export type HomeContent = {
   visit: SectionHeading;
   cta: { title: string; body: string };
 };
+
+export type PrivacyPolicy = { title: string; content: unknown; retentionMonths: number };

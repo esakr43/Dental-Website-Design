@@ -1,32 +1,34 @@
 import { Lightbulb } from "lucide-react";
-import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries/ar";
-import type { HomeContent, ServiceCategory } from "@/lib/data/types";
-import { routes } from "@/lib/routes";
-import { ArrowLink } from "@/components/ui/arrow-link";
+import { primaryBooking, sectionIds } from "@/lib/booking";
+import type { ClinicSettings, HomeContent, ServiceCategory } from "@/lib/data/types";
 import { ButtonLink } from "@/components/ui/button";
 import { Section, SectionHeading } from "@/components/ui/section";
 import { reveal } from "@/lib/reveal";
+import { ServiceLearnMore } from "./service-details";
+
+export const learnMoreClasses =
+  "group relative inline-flex items-center gap-1.5 font-semibold text-brand-700 transition-colors hover:text-gold-700 after:absolute after:-inset-1 after:rounded-md focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold-500";
 
 export function OrthodonticsSection({
-  locale,
   content,
   category,
+  settings,
   dict,
 }: {
-  locale: Locale;
   content: HomeContent["orthodontics"];
   category: ServiceCategory;
+  settings: ClinicSettings;
   dict: Dictionary;
 }) {
+  const book = primaryBooking(settings, dict);
   return (
-    <Section tone="tint" labelledBy="orthodontics-title" className="pt-24 md:pt-28">
+    <Section id={sectionIds.services} tone="tint" labelledBy="orthodontics-title" className="pt-24 md:pt-28">
       <SectionHeading
         id="orthodontics-title"
         eyebrow={content.eyebrow}
         title={content.title}
         subtitle={content.subtitle}
-        action={<ArrowLink href={routes.category(locale, category.slug)}>{dict.actions.learnMore}</ArrowLink>}
       />
       <ol className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
         {category.services.map((service, index) => (
@@ -43,12 +45,12 @@ export function OrthodonticsSection({
             </span>
             <h3 className="text-lg font-bold text-ink">{service.name}</h3>
             <p className="mt-2 mb-6 flex-1 leading-relaxed text-muted">{service.summary}</p>
-            <ArrowLink
-              href={routes.service(locale, service.categorySlug, service.slug)}
-              className="after:absolute after:inset-0 after:content-['']"
-            >
-              {dict.actions.learnMore}
-            </ArrowLink>
+            <ServiceLearnMore
+              service={service}
+              settings={settings}
+              dict={dict}
+              className={`${learnMoreClasses} self-start`}
+            />
           </li>
         ))}
       </ol>
@@ -65,7 +67,7 @@ export function OrthodonticsSection({
             <p className="mt-1 text-muted">{content.helperBody}</p>
           </div>
         </div>
-        <ButtonLink href={routes.book(locale)}>{dict.actions.bookVisit}</ButtonLink>
+        {book ? <ButtonLink href={book.href}>{book.label}</ButtonLink> : null}
       </div>
     </Section>
   );

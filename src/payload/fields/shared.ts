@@ -1,4 +1,4 @@
-import type { Field, GroupField, Option, TextField } from "payload";
+import type { Field, Option, TextField } from "payload";
 
 /** Admin label in both dashboard languages (Arabic is the doctor's default). */
 export const t = (ar: string, en: string) => ({ ar, en });
@@ -34,31 +34,6 @@ export function slugField(): TextField {
     validate: (value: unknown) =>
       (typeof value === "string" && slugPattern.test(value)) ||
       "اكتب الرابط بحروف إنجليزي صغيرة وأرقام وشرطة بس، زي clear-aligners · Use lowercase letters, digits and dashes only",
-  };
-}
-
-/** Optional search-engine title and description, per language. */
-export function seoGroup(): GroupField {
-  return {
-    name: "seo",
-    type: "group",
-    label: t("الظهور في جوجل", "Search appearance"),
-    admin: {
-      description: t(
-        "اختياري. لو سبتهم فاضيين، الموقع بيستخدم الاسم والملخص.",
-        "Optional. When empty, the name and summary are used.",
-      ),
-    },
-    fields: [
-      { name: "title", type: "text", localized: true, maxLength: 70, label: t("العنوان في جوجل", "Search title") },
-      {
-        name: "description",
-        type: "textarea",
-        localized: true,
-        maxLength: 170,
-        label: t("الوصف في جوجل", "Search description"),
-      },
-    ],
   };
 }
 

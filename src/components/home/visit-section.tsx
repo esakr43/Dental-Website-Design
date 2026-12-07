@@ -5,6 +5,7 @@ import { formatPhone, telHref, whatsappHref } from "@/lib/contact";
 import type { ClinicSettings, SectionHeading as Heading } from "@/lib/data/types";
 import { mapEmbedUrl } from "@/lib/geo";
 import { formatDayRange, groupOpeningHours } from "@/lib/hours";
+import { sectionIds } from "@/lib/booking";
 import { BrandIcon } from "@/components/icons/brand-icon";
 import { ButtonLink } from "@/components/ui/button";
 import { MediaPlaceholder } from "@/components/ui/media-placeholder";
@@ -24,7 +25,7 @@ export function VisitSection({
 }) {
   const hours = groupOpeningHours(settings.hours, locale);
   return (
-    <Section id="visit" labelledBy="visit-title">
+    <Section id={sectionIds.visit} labelledBy="visit-title">
       <SectionHeading id="visit-title" eyebrow={content.eyebrow} title={content.title} subtitle={content.subtitle} />
       <div className="grid gap-6 lg:grid-cols-[1fr_1.15fr]">
         <div {...reveal(0)} className="flex flex-col gap-6 rounded-[var(--radius-card)] bg-white p-7 ring-1 ring-line">
@@ -57,44 +58,48 @@ export function VisitSection({
             </div>
           </div>
 
-          <div className="flex gap-4">
-            <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-600">
-              <Phone aria-hidden className="size-5" strokeWidth={1.75} />
-            </span>
-            <div>
-              <h3 className="font-semibold text-ink">{dict.labels.phone}</h3>
-              <p className="mt-1 flex flex-wrap gap-x-4 gap-y-1">
-                <a
-                  href={telHref(settings.phones.primary)}
-                  dir="ltr"
-                  className="font-medium text-brand-700 hover:underline"
-                >
-                  {formatPhone(settings.phones.primary)}
-                </a>
-                {settings.phones.secondary ? (
+          {settings.booking.call ? (
+            <div className="flex gap-4">
+              <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-600">
+                <Phone aria-hidden className="size-5" strokeWidth={1.75} />
+              </span>
+              <div>
+                <h3 className="font-semibold text-ink">{dict.labels.phone}</h3>
+                <p className="mt-1 flex flex-wrap gap-x-4 gap-y-1">
                   <a
-                    href={telHref(settings.phones.secondary)}
+                    href={telHref(settings.phones.primary)}
                     dir="ltr"
                     className="font-medium text-brand-700 hover:underline"
                   >
-                    {formatPhone(settings.phones.secondary)}
+                    {formatPhone(settings.phones.primary)}
                   </a>
-                ) : null}
-              </p>
+                  {settings.phones.secondary ? (
+                    <a
+                      href={telHref(settings.phones.secondary)}
+                      dir="ltr"
+                      className="font-medium text-brand-700 hover:underline"
+                    >
+                      {formatPhone(settings.phones.secondary)}
+                    </a>
+                  ) : null}
+                </p>
+              </div>
             </div>
-          </div>
+          ) : null}
 
           <div className="mt-auto flex flex-wrap gap-3 border-t border-line pt-6">
             <ButtonLink href={settings.mapUrl} icon={<MapPin aria-hidden className="size-[18px]" />}>
               {dict.actions.directions}
             </ButtonLink>
-            <ButtonLink
-              href={whatsappHref(settings.whatsapp, settings.whatsappMessages.general)}
-              variant="whatsapp"
-              icon={<BrandIcon kind="whatsapp" className="size-[18px]" />}
-            >
-              {dict.actions.whatsapp}
-            </ButtonLink>
+            {settings.booking.whatsapp ? (
+              <ButtonLink
+                href={whatsappHref(settings.whatsapp, settings.whatsappMessages.general)}
+                variant="whatsapp"
+                icon={<BrandIcon kind="whatsapp" className="size-[18px]" />}
+              >
+                {dict.actions.whatsapp}
+              </ButtonLink>
+            ) : null}
           </div>
         </div>
 
