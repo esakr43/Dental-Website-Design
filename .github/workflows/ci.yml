@@ -12,22 +12,8 @@ concurrency:
 jobs:
   check:
     runs-on: ubuntu-latest
-    services:
-      postgres:
-        image: postgres:16
-        env:
-          POSTGRES_USER: gemstones
-          POSTGRES_PASSWORD: gemstones
-          POSTGRES_DB: gemstones_ci
-        ports: ["5432:5432"]
-        options: >-
-          --health-cmd "pg_isready -U gemstones"
-          --health-interval 5s
-          --health-timeout 5s
-          --health-retries 10
     env:
-      DATABASE_URL: postgres://gemstones:gemstones@127.0.0.1:5432/gemstones_ci
-      # Throwaway value for the CI database only; production uses its own secret.
+      # Throwaway value for CI only; the real secret lives in the host's environment variables.
       PAYLOAD_SECRET: ci-only-not-a-real-secret
     steps:
       - uses: actions/checkout@v4
@@ -40,8 +26,8 @@ jobs:
       - run: pnpm lint
       - run: pnpm format:check
       - run: pnpm typecheck
-      # Same steps the clinic machine runs on start: migrations, starting content, then the build.
-      - run: pnpm ci:build
+      # Same command Hostinger runs: migrations, starting content (fresh SQLite file), the build.
+      - run: pnpm build
 
   docker:
     runs-on: ubuntu-latest
@@ -51,7 +37,6 @@ jobs:
         run: docker compose config --quiet
         env:
           SITE_DOMAIN: example.com
-          POSTGRES_PASSWORD: ci-only
           PAYLOAD_SECRET: ci-only
       - name: Build the app image
         run: docker build -t gemstones-app:ci .

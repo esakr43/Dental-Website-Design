@@ -1,4 +1,4 @@
-import { sql } from "@payloadcms/db-postgres";
+import { sql } from "@payloadcms/db-sqlite";
 import type { Payload } from "payload";
 
 export type PeriodKey = "today" | "week" | "month" | "year" | "total";
@@ -14,98 +14,110 @@ export type Stats = {
 
 type SQL = ReturnType<typeof sql>;
 type Row = Record<string, unknown>;
-const run = async (payload: Payload, query: SQL): Promise<Row[]> => {
-  const db = payload.db as unknown as { drizzle: { execute: (q: SQL) => Promise<{ rows: Row[] }> } };
-  return (await db.drizzle.execute(query)).rows;
+const ZONE = "Africa/Cairo";
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+const rows = async (payload: Payload, query: SQL): Promise<Row[]> => {
+  const db = payload.db as unknown as { drizzle: { all: (q: SQL) => Promise<Row[]> } };
+  return db.drizzle.all(query);
 };
 const n = (value: unknown) => Number(value ?? 0);
 
-/** Everything the Statistics page shows. Days and months follow Cairo time. */
-export async function getStats(payload: Payload): Promise<Stats> {
-  const [periodRows, dailyRows, sourceRows, deviceRows, localeRows] = await Promise.all([
-    run(
-      payload,
-      sql`
-        with local_now as (select date_trunc('day', now() at time zone 'Africa/Cairo') as day),
-        bounds(key, since) as (
-          select 'today', day at time zone 'Africa/Cairo' from local_now
-          union all select 'week', (day - interval '6 days') at time zone 'Africa/Cairo' from local_now
-          union all select 'month', date_trunc('month', day) at time zone 'Africa/Cairo' from local_now
-          union all select 'year', date_trunc('year', day) at time zone 'Africa/Cairo' from local_now
-          union all select 'total', '-infinity'::timestamptz
-        )
-        select b.key,
-          count(distinct e.visitor) filter (where e.type = 'pageview') as visitors,
-          count(distinct e.session) filter (where e.type = 'pageview') as visits,
-          count(e.id) filter (where e.type = 'pageview') as pageviews,
-          count(e.id) filter (where e.type = 'whatsapp') as whatsapp,
-          count(e.id) filter (where e.type = 'call') as calls
-        from bounds b
-        left join analytics_events e on e.created_at >= b.since
-        group by b.key`,
-    ),
-    run(
-      payload,
-      sql`
-        with days as (
-          select generate_series(
-            date_trunc('day', now() at time zone 'Africa/Cairo') - interval '29 days',
-            date_trunc('day', now() at time zone 'Africa/Cairo'),
-            interval '1 day'
-          ) as day
-        )
-        select to_char(d.day, 'YYYY-MM-DD') as day,
-          count(distinct e.visitor) as visitors,
-          count(distinct e.session) as visits
-        from days d
-        left join analytics_events e
-          on e.type = 'pageview'
-          and e.created_at >= d.day at time zone 'Africa/Cairo'
-          and e.created_at < (d.day + interval '1 day') at time zone 'Africa/Cairo'
-        group by d.day
-        order by d.day`,
-    ),
-    run(
-      payload,
-      sql`select coalesce(source::text, 'other') as key, count(distinct session) as count
-          from analytics_events
-          where type = 'pageview' and created_at >= now() - interval '30 days'
-          group by 1 order by 2 desc`,
-    ),
-    run(
-      payload,
-      sql`select coalesce(device::text, 'desktop') as key, count(distinct visitor) as count
-          from analytics_events
-          where type = 'pageview' and created_at >= now() - interval '30 days'
-          group by 1 order by 2 desc`,
-    ),
-    run(
-      payload,
-      sql`select coalesce(locale::text, 'ar') as key, count(distinct session) as count
-          from analytics_events
-          where type = 'pageview' and created_at >= now() - interval '30 days'
-          group by 1 order by 2 desc`,
-    ),
-  ]);
+/** Calendar date (YYYY-MM-DD) of an instant in Cairo. */
+const cairoDate = (date: Date) => new Intl.DateTimeFormat("en-CA", { timeZone: ZONE }).format(date);
 
-  const empty: Totals = { visitors: 0, visits: 0, pageviews: 0, whatsapp: 0, calls: 0 };
-  const periods = { today: empty, week: empty, month: empty, year: empty, total: empty } as Record<PeriodKey, Totals>;
-  for (const row of periodRows) {
-    periods[row.key as PeriodKey] = {
+/** Cairo's offset from UTC in ms at an instant (Egypt observes summer time). */
+function cairoOffset(date: Date): number {
+  const name = new Intl.DateTimeFormat("en-US", { timeZone: ZONE, timeZoneName: "longOffset" })
+    .formatToParts(date)
+    .find((part) => part.type === "timeZoneName")?.value;
+  const match = name?.match(/GMT([+-])(\d{2}):?(\d{2})?/);
+  if (!match) return 2 * 60 * 60 * 1000;
+  const sign = match[1] === "-" ? -1 : 1;
+  return sign * (Number(match[2]) * 60 + Number(match[3] ?? 0)) * 60 * 1000;
+}
+
+/** The UTC instant at which a Cairo calendar date starts. */
+function cairoMidnight(ymd: string): Date {
+  const [y, m, d] = ymd.split("-").map(Number);
+  const guess = new Date(Date.UTC(y!, m! - 1, d!));
+  return new Date(guess.getTime() - cairoOffset(guess));
+}
+
+/** Everything the Statistics page shows. Days, months and years follow Cairo time. */
+export async function getStats(payload: Payload): Promise<Stats> {
+  const now = new Date();
+  const today = cairoDate(now);
+  const [year, month] = today.split("-");
+  const since: Record<Exclude<PeriodKey, "total">, string> = {
+    today: cairoMidnight(today).toISOString(),
+    week: cairoMidnight(cairoDate(new Date(now.getTime() - 6 * DAY_MS))).toISOString(),
+    month: cairoMidnight(`${year}-${month}-01`).toISOString(),
+    year: cairoMidnight(`${year}-01-01`).toISOString(),
+  };
+  const start30 = cairoMidnight(cairoDate(new Date(now.getTime() - 29 * DAY_MS))).toISOString();
+
+  const totals = (from: string | null) =>
+    rows(
+      payload,
+      sql`select
+        count(distinct case when type = 'pageview' then visitor end) as visitors,
+        count(distinct case when type = 'pageview' then session end) as visits,
+        sum(case when type = 'pageview' then 1 else 0 end) as pageviews,
+        sum(case when type = 'whatsapp' then 1 else 0 end) as whatsapp,
+        sum(case when type = 'call' then 1 else 0 end) as calls
+      from analytics_events
+      where ${from === null ? sql`1 = 1` : sql`created_at >= ${from}`}`,
+    ).then(([row = {}]) => ({
       visitors: n(row.visitors),
       visits: n(row.visits),
       pageviews: n(row.pageviews),
       whatsapp: n(row.whatsapp),
       calls: n(row.calls),
-    };
+    }));
+
+  const breakdown = (column: "source" | "device" | "locale", distinct: "session" | "visitor", fallback: string) =>
+    rows(
+      payload,
+      sql`select coalesce(${sql.raw(column)}, ${fallback}) as key, count(distinct ${sql.raw(distinct)}) as count
+          from analytics_events
+          where type = 'pageview' and created_at >= ${start30}
+          group by 1 order by 2 desc`,
+    ).then((list) => list.map((row) => ({ key: String(row.key), count: n(row.count) })));
+
+  const [todayT, weekT, monthT, yearT, totalT, recent, sources, devices, locales] = await Promise.all([
+    totals(since.today),
+    totals(since.week),
+    totals(since.month),
+    totals(since.year),
+    totals(null),
+    rows(
+      payload,
+      sql`select visitor, session, created_at from analytics_events
+          where type = 'pageview' and created_at >= ${start30}`,
+    ),
+    breakdown("source", "session", "other"),
+    breakdown("device", "visitor", "desktop"),
+    breakdown("locale", "session", "ar"),
+  ]);
+
+  // Last 30 days, grouped by Cairo date.
+  const days = new Map<string, { visitors: Set<string>; visits: Set<string> }>();
+  for (let i = 29; i >= 0; i--) {
+    days.set(cairoDate(new Date(now.getTime() - i * DAY_MS)), { visitors: new Set(), visits: new Set() });
   }
-  const breakdown = (rows: Row[]): Breakdown => rows.map((row) => ({ key: String(row.key), count: n(row.count) }));
+  for (const row of recent) {
+    const day = days.get(cairoDate(new Date(String(row.created_at))));
+    if (!day) continue;
+    day.visitors.add(String(row.visitor));
+    day.visits.add(String(row.session));
+  }
 
   return {
-    periods,
-    daily: dailyRows.map((row) => ({ day: String(row.day), visitors: n(row.visitors), visits: n(row.visits) })),
-    sources: breakdown(sourceRows),
-    devices: breakdown(deviceRows),
-    locales: breakdown(localeRows),
+    periods: { today: todayT, week: weekT, month: monthT, year: yearT, total: totalT },
+    daily: [...days].map(([day, sets]) => ({ day, visitors: sets.visitors.size, visits: sets.visits.size })),
+    sources,
+    devices,
+    locales,
   };
 }

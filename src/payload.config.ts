@@ -1,9 +1,8 @@
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { postgresAdapter } from "@payloadcms/db-postgres";
+import { sqliteAdapter } from "@payloadcms/db-sqlite";
 import { nodemailerAdapter } from "@payloadcms/email-nodemailer";
 import { lexicalEditor } from "@payloadcms/richtext-lexical";
-import { s3Storage } from "@payloadcms/storage-s3";
 import { ar } from "@payloadcms/translations/languages/ar";
 import { en } from "@payloadcms/translations/languages/en";
 import { buildConfig } from "payload";
@@ -21,6 +20,7 @@ import { Doctor } from "./payload/globals/doctor";
 import { Home } from "./payload/globals/home";
 import { Privacy } from "./payload/globals/privacy";
 import { Settings } from "./payload/globals/settings";
+import { databaseFile } from "./payload/data-dir";
 
 const dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -29,19 +29,6 @@ const withoutApiTab = <T extends { admin?: object }>(entity: T): T => ({
   ...entity,
   admin: { ...entity.admin, hideAPIURL: true },
 });
-
-/**
- * Media lives on Cloudflare R2 when its variables are set (production); otherwise files are
- * written to ./media on disk (local development). The schema is identical either way.
- */
-const r2 = {
-  bucket: process.env.R2_BUCKET,
-  endpoint: process.env.R2_ENDPOINT,
-  accessKeyId: process.env.R2_ACCESS_KEY_ID,
-  secretAccessKey: process.env.R2_SECRET_ACCESS_KEY,
-  publicUrl: process.env.R2_PUBLIC_URL?.replace(/\/$/, ""),
-};
-const useR2 = Boolean(r2.bucket && r2.endpoint && r2.accessKeyId && r2.secretAccessKey);
 
 /**
  * Booking emails go out through the clinic's Gmail (an app password) or any SMTP server.
@@ -116,10 +103,12 @@ export default buildConfig({
   globals: [Home, Doctor, Settings, Privacy].map(withoutApiTab),
   editor: lexicalEditor(),
   email,
-  db: postgresAdapter({
-    pool: { connectionString: process.env.DATABASE_URL },
-    // Schema changes always go through migrations (src/migrations), in development too,
-    // so the clinic's data is never altered by an automatic push.
+  // One SQLite file in the data folder (src/payload/data-dir.ts): runs on plain Node.js hosting
+  // with no database server. Schema changes always go through migrations (src/migrations).
+  db: sqliteAdapter({
+    client: { url: `file:${databaseFile}` },
+    wal: true,
+    busyTimeout: 5000,
     push: false,
     migrationDir: path.resolve(dirname, "migrations"),
   }),
@@ -127,27 +116,5 @@ export default buildConfig({
   upload: { limits: { fileSize: 100 * 1024 * 1024 } },
   graphQL: { disable: true },
   telemetry: false,
-  plugins: [
-    s3Storage({
-      enabled: useR2,
-      alwaysInsertFields: true,
-      // Browser uploads straight to R2, so big files skip the hosting request-size limit.
-      clientUploads: true,
-      collections: {
-        media: r2.publicUrl
-          ? {
-              disablePayloadAccessControl: true,
-              generateFileURL: ({ filename, prefix }) => [r2.publicUrl, prefix, filename].filter(Boolean).join("/"),
-            }
-          : true,
-      },
-      bucket: r2.bucket ?? "",
-      config: {
-        endpoint: r2.endpoint,
-        region: "auto",
-        credentials: { accessKeyId: r2.accessKeyId ?? "", secretAccessKey: r2.secretAccessKey ?? "" },
-      },
-    }),
-  ],
   typescript: { outputFile: path.resolve(dirname, "payload-types.ts") },
 });

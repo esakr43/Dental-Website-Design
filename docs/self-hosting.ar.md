@@ -32,11 +32,10 @@ cd gemstones
 cp .env.example .env
 ```
 
-وافتح `.env` واملا أول 3 سطور بس:
+وافتح `.env` واملا السطرين دول:
 
 - `SITE_DOMAIN`: الدومين من غير https ومن غير www، زي `gemstonesdentistry.com`.
-- `POSTGRES_PASSWORD`: باسورد طويل لقاعدة البيانات. اكتب أي حروف وأرقام عشوائية طويلة (30 حرف مثلًا).
-- `PAYLOAD_SECRET`: كلام عشوائي طويل تاني (40 حرف مثلًا).
+- `PAYLOAD_SECRET`: كلام عشوائي طويل (40 حرف مثلًا).
 
 احتفظ بنسخة من الملف ده في مكان آمن. من غيره مش هتعرف ترجّع النسخة الاحتياطية على جهاز جديد.
 
@@ -88,7 +87,7 @@ docker compose logs -f app
 ## 7. النسخ الاحتياطي
 
 - الجهاز بيعمل نسخة كل يوم في فولدر `backups` جوه فولدر الموقع:
-  - `db_التاريخ.dump`: قاعدة البيانات كاملة (الحجوزات وكل المحتوى)، وبيحتفظ بآخر 14 يوم.
+  - `db_التاريخ.sqlite`: قاعدة البيانات كاملة (الحجوزات وكل المحتوى)، وبيحتفظ بآخر 14 يوم.
   - `media`: كل الصور والفيديوهات.
 - **مهم جدًا:** انسخ فولدر `backups` مرة في الأسبوع على فلاشة أو هارد خارجي أو جهاز تاني. لو الجهاز نفسه
   باظ، النسخة اللي عليه هتضيع معاه.
@@ -97,10 +96,9 @@ docker compose logs -f app
 
 ```bash
 docker compose stop app
-docker compose exec -T db dropdb -U gemstones gemstones
-docker compose exec -T db createdb -U gemstones gemstones
-docker compose exec -T db pg_restore -U gemstones -d gemstones --no-owner < backups/db_2026-12-02_2029.dump
-docker compose cp backups/media/. app:/app/media/
+docker compose cp backups/db_2026-12-07_1704.sqlite app:/app/data/gemstones.db
+docker compose run --rm --no-deps --entrypoint sh app -c "rm -f /app/data/gemstones.db-wal /app/data/gemstones.db-shm"
+docker compose cp backups/media/. app:/app/data/media/
 docker compose start app
 ```
 

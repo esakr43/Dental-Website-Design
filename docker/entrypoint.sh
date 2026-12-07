@@ -4,10 +4,11 @@
 set -e
 cd /app
 
-# The container starts as root only to hand the photos folder (a shared volume) to the app
-# user, then restarts this script without root rights.
+# The container starts as root only to hand the data folder (database and uploads, a shared
+# volume) to the app user, then restarts this script without root rights.
 if [ "$(id -u)" = "0" ]; then
-  find /app/media ! -user node -exec chown node:node {} +
+  mkdir -p /app/data/media
+  find /app/data ! -user node -exec chown node:node {} +
   exec setpriv --reuid=node --regid=node --init-groups sh "$0" "$@"
 fi
 

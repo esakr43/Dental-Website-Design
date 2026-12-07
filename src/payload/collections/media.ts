@@ -1,6 +1,7 @@
 import { APIError, type CollectionBeforeOperationHook, type CollectionConfig } from "payload";
 import { anyone, authenticated } from "../access";
 import { groups, t } from "../fields/shared";
+import { mediaDir } from "../data-dir";
 import { allContentTags, revalidateCollection } from "../hooks/revalidate";
 
 const MB = 1024 * 1024;
@@ -41,6 +42,8 @@ export const Media: CollectionConfig = {
   },
   access: { read: anyone, create: authenticated, update: authenticated, delete: authenticated },
   upload: {
+    // Outside the app build, so deploys never delete uploads (src/payload/data-dir.ts).
+    staticDir: mediaDir,
     mimeTypes: ["image/jpeg", "image/png", "image/webp", "image/avif", "video/mp4", "video/webm", "video/quicktime"],
     focalPoint: true,
     crop: true,

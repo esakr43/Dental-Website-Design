@@ -47,3 +47,6 @@ next-env.d.ts
 
 # Self-hosting: local backups (docker/backup.sh)
 /backups
+
+# Local data folder: SQLite database and uploads (src/payload/data-dir.ts)
+/data

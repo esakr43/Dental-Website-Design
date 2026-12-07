@@ -4,8 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
-    "ci:build": "payload migrate && payload run src/payload/seed/run.ts && next build",
+    "build": "payload migrate && payload run src/payload/seed/run.ts && NODE_OPTIONS=--max-old-space-size=1536 next build",
     "start": "next start",
     "lint": "eslint",
     "typecheck": "next typegen && tsc --noEmit",
@@ -19,11 +18,11 @@
     "generate:importmap": "payload generate:importmap"
   },
   "dependencies": {
-    "@payloadcms/db-postgres": "3.94.2",
+    "@libsql/client": "^0.14.0",
+    "@payloadcms/db-sqlite": "3.94.2",
     "@payloadcms/email-nodemailer": "3.94.2",
     "@payloadcms/next": "3.94.2",
     "@payloadcms/richtext-lexical": "3.94.2",
-    "@payloadcms/storage-s3": "3.94.2",
     "@payloadcms/translations": "3.94.2",
     "@payloadcms/ui": "3.94.2",
     "clsx": "^2.1.1",

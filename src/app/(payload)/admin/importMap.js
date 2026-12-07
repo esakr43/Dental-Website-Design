@@ -28,7 +28,6 @@ import { DashboardWelcome as DashboardWelcome_a264056ad7ab03890781c96187e5c8bd }
 import { AnalyticsNavLink as AnalyticsNavLink_f2377e758f68d34648b7bf1f11c9ed14 } from '../../../payload/components/analytics-nav-link'
 import { AnalyticsView as AnalyticsView_5f37e303e6a91db07a2b97fffe8d394d } from '../../../payload/components/analytics-view'
 import { CollectionCards as CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
-import { S3ClientUploadHandler as S3ClientUploadHandler_f97aa6c64367fa259c5bc0567239ef24 } from '@payloadcms/storage-s3/client'
 
 /** @type import('payload').ImportMap */
 export const importMap = {
@@ -61,6 +60,5 @@ export const importMap = {
   "/payload/components/dashboard-welcome#DashboardWelcome": DashboardWelcome_a264056ad7ab03890781c96187e5c8bd,
   "/payload/components/analytics-nav-link#AnalyticsNavLink": AnalyticsNavLink_f2377e758f68d34648b7bf1f11c9ed14,
   "/payload/components/analytics-view#AnalyticsView": AnalyticsView_5f37e303e6a91db07a2b97fffe8d394d,
-  "@payloadcms/next/rsc#CollectionCards": CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1,
-  "@payloadcms/storage-s3/client#S3ClientUploadHandler": S3ClientUploadHandler_f97aa6c64367fa259c5bc0567239ef24
+  "@payloadcms/next/rsc#CollectionCards": CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1
 }

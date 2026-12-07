@@ -6,7 +6,7 @@ The full plan (scope, design, dashboard, phases) lives in the shared planning do
 ## Status
 
 **One page per language** (`/ar`, `/en`) holding the whole site, managed from a dashboard (Payload CMS)
-in the same Next.js app on PostgreSQL. Every text, photo, service, FAQ, opening hour and phone number
+in the same Next.js app on SQLite (one database file). Every text, photo, service, FAQ, opening hour and phone number
 comes from the dashboard; saving there updates the page on its next visit.
 
 - Sections: 3D orthodontic hero, highlights, services (each opens a "learn more" panel in the page),
@@ -24,8 +24,10 @@ comes from the dashboard; saving there updates the page on its next visit.
 - Next.js 16 (App Router, Cache Components) + TypeScript
 - Payload CMS 3 inside the same app: dashboard at `/admin`, Arabic interface (English available), all
   content in both languages, drafts and version history
-- PostgreSQL; photos and videos on the machine's disk (S3-compatible storage optional)
-- Self-hosted with Docker Compose: Caddy for automatic HTTPS, daily backups (`compose.yaml`)
+- SQLite: the database is one file in the data folder (`DATA_DIR`), next to every uploaded photo and video,
+  so it runs on plain Node.js hosting (Hostinger) with no database server
+- Hosting: Hostinger web hosting (Node.js web app from GitHub, `docs/hostinger.ar.md`), or any machine
+  with Docker Compose (Caddy for automatic HTTPS, daily backups, `compose.yaml`)
 - Tailwind CSS v4 with logical (RTL-safe) utilities
 - Built-in Next.js i18n: `/ar` and `/en` under the `[locale]` root segment, read via `next/root-params`
 - Self-hosted fonts: IBM Plex Sans Arabic + Inter (`src/fonts`, SIL OFL), also used by the dashboard
@@ -42,11 +44,11 @@ comes from the dashboard; saving there updates the page on its next visit.
 
 ## Getting started
 
-Needs Node.js 22+, pnpm and a PostgreSQL database.
+Needs Node.js 22+ and pnpm. The database is a file in `./data` (or `DATA_DIR`), created on first run.
 
 ```bash
 pnpm install
-cp .env.example .env   # set DATABASE_URL and a random PAYLOAD_SECRET
+cp .env.example .env   # set a random PAYLOAD_SECRET
 pnpm db:migrate        # create the tables
 pnpm seed              # load the starting content (only into an empty database)
 pnpm dev
@@ -55,18 +57,17 @@ pnpm dev
 Open http://localhost:3000 for the site (it redirects to `/ar` or `/en`) and http://localhost:3000/admin
 for the dashboard. The first visit to `/admin` asks for the doctor's account.
 
-| Script                     | What it does                                               |
-| -------------------------- | ---------------------------------------------------------- |
-| `pnpm dev`                 | Development server                                         |
-| `pnpm build`               | Production build (needs a migrated database)               |
-| `pnpm ci:build`            | Migrations, starting content, then the build (deploys, CI) |
-| `pnpm db:migrate`          | Apply pending migrations                                   |
-| `pnpm db:migration <name>` | Create a migration after changing collections or globals   |
-| `pnpm seed`                | Load the starting content into an empty database           |
-| `pnpm generate:types`      | Regenerate `src/payload-types.ts`                          |
-| `pnpm lint`                | ESLint                                                     |
-| `pnpm typecheck`           | Generates route types, then tsc                            |
-| `pnpm format`              | Prettier (with Tailwind sorting)                           |
+| Script                     | What it does                                             |
+| -------------------------- | -------------------------------------------------------- |
+| `pnpm dev`                 | Development server                                       |
+| `pnpm build`               | Migrations, starting content, then the production build  |
+| `pnpm db:migrate`          | Apply pending migrations                                 |
+| `pnpm db:migration <name>` | Create a migration after changing collections or globals |
+| `pnpm seed`                | Load the starting content into an empty database         |
+| `pnpm generate:types`      | Regenerate `src/payload-types.ts`                        |
+| `pnpm lint`                | ESLint                                                   |
+| `pnpm typecheck`           | Generates route types, then tsc                          |
+| `pnpm format`              | Prettier (with Tailwind sorting)                         |
 
 Schema changes always go through migrations (automatic schema push is off, in development too):
 change a collection, run `pnpm generate:types` and `pnpm db:migration <name>`, then `pnpm db:migrate`.
@@ -92,29 +93,20 @@ Content shows on the site only when published and not hidden. The account locks 
 minutes after 5 failed sign-ins, passwords need at least 10 characters, and the REST API exposes only
 published content to visitors (GraphQL is off).
 
-## Self-hosting
+## Hosting
 
-The site runs on the clinic's own machine with Docker, at no running cost; only the domain is paid.
-`compose.yaml` starts four containers:
+**Hostinger** (chosen): the Premium web plan runs Node.js apps deployed from GitHub. Hostinger runs
+`pnpm build` (migrations, the one-time starting content, `next build`) and `pnpm start` on every push.
+Set `PAYLOAD_SECRET`, `DATA_DIR` (a folder outside the deploy folders, e.g.
+`/home/<user>/gemstones-data`, so deploys never touch the database or uploads), `NEXT_PUBLIC_SITE_URL`
+and optionally `SMTP_*`. The build is tuned to fit 2 GB (single worker, no build-time type check, no
+Turbopack disk cache): measured peak 1.6 GB, and about 130 MB while running. Step-by-step guide in
+Arabic: `docs/hostinger.ar.md`.
 
-| Container | Role                                                                                                                |
-| --------- | ------------------------------------------------------------------------------------------------------------------- |
-| `db`      | PostgreSQL; data in the `db-data` volume                                                                            |
-| `app`     | The site and dashboard; on start it migrates, loads the starting content, builds when the code changed, then serves |
-| `web`     | Caddy on ports 80/443 with automatic Let's Encrypt HTTPS for `SITE_DOMAIN`, `www` redirect, security headers        |
-| `backup`  | Hourly check; when the newest copy is over a day old, dumps the database and copies new uploads into `./backups`    |
-
-```bash
-cp .env.example .env    # set SITE_DOMAIN, POSTGRES_PASSWORD, PAYLOAD_SECRET
-docker compose up -d --build
-```
-
-Every container restarts on its own after a reboot or power cut. To update: `git pull`, then
-`docker compose up -d --build`. The step-by-step guide in Arabic, including the router, the domain and
-restoring a backup, is in `docs/self-hosting.ar.md`.
-
-Photos and videos are stored on the machine (`media` volume). S3-compatible storage stays
-available through the optional `R2_*` variables.
+**Own machine with Docker** (alternative): `compose.yaml` runs the app (SQLite in the `data` volume),
+Caddy on ports 80/443 with automatic Let's Encrypt HTTPS for `SITE_DOMAIN`, and a backup container
+that copies the database (`VACUUM INTO`) and new uploads into `./backups` whenever the newest copy is
+over a day old. Arabic guide: `docs/self-hosting.ar.md`.
 
 ## Project layout
 
@@ -131,7 +123,7 @@ src/
   lib/                       Contact links, opening-hours formatting, routes, motion
   proxy.ts                   Redirects locale-less URLs to /ar or /en
 docker/                      Container start script, Caddy (HTTPS) config, backup script
-docs/                        Self-hosting guide (Arabic)
+docs/                        Hostinger and self-hosting guides (Arabic)
 compose.yaml, Dockerfile     The self-hosted stack
 ```
 

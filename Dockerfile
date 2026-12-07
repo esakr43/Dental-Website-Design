@@ -15,8 +15,8 @@ ENV NODE_ENV=production \
     NEXT_TELEMETRY_DISABLED=1
 COPY --from=deps --chown=node:node /app/node_modules ./node_modules
 COPY --chown=node:node . .
-# Photos and videos uploaded from the dashboard live here (a Docker volume).
-RUN mkdir -p media && chown node:node media /app
+# The SQLite database and uploaded photos and videos live here (a Docker volume).
+RUN mkdir -p data/media && chown -R node:node data && chown node:node /app
 ARG SOURCE_REV=local
 ENV SOURCE_REV=$SOURCE_REV
 # docker/entrypoint.sh fixes the media folder's owner, then runs everything as the `node` user.
